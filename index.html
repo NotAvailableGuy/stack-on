@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>STACK ON</title>
+<title>STACK ON — Dust II</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -105,13 +105,15 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
 #defuseBar{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);
   width:300px;height:20px;background:#1a0f08;border:2px solid #d4a574;border-radius:4px;display:none}
 #defuseFill{height:100%;background:linear-gradient(90deg,#ff0,#0f0);width:0%;transition:width 0.1s}
+#siteMarker{position:absolute;font-family:'Black Ops One',cursive;font-size:48px;pointer-events:none;
+  text-shadow:3px 3px 0 #000;opacity:0.7}
 </style>
 </head>
 <body>
 
 <div id="menu">
   <h1 class="logo">STACK ON</h1>
-  <div class="subtitle">TACTICAL OPS</div>
+  <div class="subtitle">DUST II — TACTICAL OPS</div>
   <div class="menu-container">
     <div class="panel">
       <h2>ELO RATING</h2>
@@ -122,13 +124,12 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
       </div>
       <div style="font-size:13px;color:#d4a574;line-height:1.6">
         Win: <span style="color:#0f0">+25 ELO</span><br>
-        Lose: <span style="color:#f00">-25 ELO</span><br>
-        K-factor depends on level
+        Lose: <span style="color:#f00">-25 ELO</span>
       </div>
     </div>
     <div class="panel">
       <h2>GAME MODE</h2>
-      <button class="mode-btn selected" onclick="selectMode('bots5', this)">BOMB MODE 5v5<br><span style="font-size:14px;font-family:Oswald">Plant/Defuse bomb vs bots</span></button>
+      <button class="mode-btn selected" onclick="selectMode('bots5', this)">BOMB MODE 5v5<br><span style="font-size:14px;font-family:Oswald">Plant/Defuse on Dust II</span></button>
       <button class="mode-btn" onclick="selectMode('bots1', this)">DUEL 1v1<br><span style="font-size:14px;font-family:Oswald">Duel with bot</span></button>
       <button class="mode-btn" onclick="selectMode('ffa', this)">FREE FOR ALL<br><span style="font-size:14px;font-family:Oswald">Everyone vs everyone</span></button>
     </div>
@@ -143,11 +144,11 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
       </div>
     </div>
   </div>
-  <button id="startBtn" onclick="startGame()" style="margin-top:20px;padding:15px 40px;font-size:24px">START GAME</button>
+  <button onclick="startGame()" style="margin-top:20px;padding:15px 40px;font-size:24px">START GAME</button>
   <div id="status"></div>
   <div id="controls">
-    <div><span>WASD</span> move | <span>MOUSE</span> look | <span>LMB</span> fire | <span>R</span> reload | <span>B</span> buy menu</div>
-    <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>1-5</span> weapon | <span>E</span> plant/defuse bomb</div>
+    <div><span>WASD</span> move | <span>MOUSE</span> look | <span>LMB</span> fire | <span>R</span> reload | <span>B</span> buy</div>
+    <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>1-5</span> weapon | <span>E</span> plant/defuse</div>
   </div>
 </div>
 
@@ -197,7 +198,6 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
 </div>
 
 <script>
-// ============ ЭЛО ============
 const ELO={
   load:()=>parseInt(localStorage.getItem('stackon_elo')||'1000'),
   save:r=>localStorage.setItem('stackon_elo',r.toString()),
@@ -212,7 +212,6 @@ const ELO={
 };
 ELO.updateUI();
 
-// ============ ОРУЖИЕ ============
 const WEAPONS={
   'SIDEARM':{damage:25,fireRate:150,magSize:20,reserve:120,spread:0.02,reload:2200,auto:false,price:0,type:'pistol',team:'CT',desc:'Standard CT sidearm'},
   'DUALS':{damage:22,fireRate:120,magSize:30,reserve:120,spread:0.03,reload:2800,auto:false,price:400,type:'pistol',team:'T',desc:'Dual pistols'},
@@ -238,14 +237,13 @@ const buyCategoryItems={
   'HEAVY':['VULCAN','HAMMER']
 };
 
-// ============ СОСТОЯНИЕ ============
 let gameMode='bots5';
 let scene,camera,renderer,clock;
 let bots=[],obstacles=[],particles=[];
 let player={health:100,kills:0,deaths:0,score:0,alive:true,team:'CT',
   currentWeapon:'SIDEARM',weapons:{},money:800,inventory:['SIDEARM']};
 let bombSites={A:null,B:null};
-let bomb={planted:false,position:null,timer:0,defusing:false,defuseProgress:0};
+let bomb={planted:false,position:null,timer:0};
 let roundState={active:false,timeLeft:105,freezeTime:5,inFreeze:false,scoreT:0,scoreCT:0,round:1,halfReached:false};
 let moveState={forward:false,backward:false,left:false,right:false,run:false};
 let velocity=new THREE.Vector3(),canJump=true;
@@ -253,13 +251,12 @@ let lastShot=0,reloading=false,gameActive=false,mouseDown=false;
 let euler=new THREE.Euler(0,0,0,'YXZ');
 let weapon,muzzleFlash;
 let buyMenuOpen=false,buySelected=0;
-let isDefusing=false;
+let isDefusing=false,defuseStart=0;
+let isPlanting=false,plantStart=0;
 
-// ============ УПРАВЛЕНИЕ ============
 function setStatus(m,c='#ffb347'){const s=document.getElementById('status');s.textContent=m;s.style.color=c}
 window.selectMode=function(m,b){gameMode=m;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};
 
-// ============ ИГРОКИ ============
 function createPlayerModel(team){
   const g=new THREE.Group();
   const bodyColor=team==='T'?0x8b4513:0x2c5f8d;
@@ -300,11 +297,12 @@ function addKillFeedEntry(k,v,w){
   f.appendChild(e);setTimeout(()=>e.remove(),4000);
 }
 
-// ============ СЦЕНА ============
+// ============ КАРТА DUST II ============
 function initScene(){
   scene=new THREE.Scene();
-  scene.background=new THREE.Color(0xe8c896);
-  scene.fog=new THREE.Fog(0xe8c896,40,150);
+  // Голубое небо как в CS
+  scene.background=new THREE.Color(0x87ceeb);
+  scene.fog=new THREE.Fog(0x87ceeb,80,200);
   camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,1000);
   camera.position.set(0,1.7,0);
   renderer=new THREE.WebGLRenderer({antialias:true});
@@ -312,16 +310,15 @@ function initScene(){
   renderer.shadowMap.enabled=true;
   document.body.appendChild(renderer.domElement);
   clock=new THREE.Clock();
-  scene.add(new THREE.AmbientLight(0xffd9a8,0.7));
-  const sun=new THREE.DirectionalLight(0xfff0d0,1.2);
-  sun.position.set(80,120,40);sun.castShadow=true;
+  scene.add(new THREE.AmbientLight(0xfff5e0,0.6));
+  const sun=new THREE.DirectionalLight(0xfff0d0,1.3);
+  sun.position.set(60,100,30);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.camera.left=-100;sun.shadow.camera.right=100;
   sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;
   scene.add(sun);
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0xd4a574,roughness:1}));
-  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  buildMexicanTown();buildWeaponView();
+  buildDust2();
+  buildWeaponView();
   camera.add(weapon);scene.add(camera);
   document.addEventListener('mousemove',onMouseMove);
   document.addEventListener('mousedown',onMouseDown);
@@ -332,107 +329,282 @@ function initScene(){
   drawCrosshair();drawHitmarker();
 }
 
-function buildMexicanTown(){
-  const adobe=new THREE.MeshStandardMaterial({color:0xe8c896,roughness:0.95});
-  const terra=new THREE.MeshStandardMaterial({color:0xc04000,roughness:0.8});
+function buildDust2(){
+  // Материалы в стиле Dust II
+  const sandWall=new THREE.MeshStandardMaterial({color:0xd4a574,roughness:0.95});
+  const sandWallDark=new THREE.MeshStandardMaterial({color:0xb8895a,roughness:0.9});
+  const sandWallLight=new THREE.MeshStandardMaterial({color:0xe8c896,roughness:0.9});
+  const ground=new THREE.MeshStandardMaterial({color:0xc4a574,roughness:1});
+  const groundDark=new THREE.MeshStandardMaterial({color:0x8b7355,roughness:1});
   const wood=new THREE.MeshStandardMaterial({color:0x5a2d0c,roughness:0.8});
-  const cactus=new THREE.MeshStandardMaterial({color:0x3a5f0b,roughness:0.7});
-  const roofM=new THREE.MeshStandardMaterial({color:0x8b2500,roughness:0.7});
-  const metal=new THREE.MeshStandardMaterial({color:0x888888,metalness:0.6,roughness:0.4});
+  const woodDoor=new THREE.MeshStandardMaterial({color:0x3a1d08,roughness:0.7});
+  const metal=new THREE.MeshStandardMaterial({color:0x555555,metalness:0.5,roughness:0.5});
   const concrete=new THREE.MeshStandardMaterial({color:0x999999,roughness:0.9});
-  const S=90,H=8;
-  // Стены арены
-  [[0,-S,S*2,1],[0,S,S*2,1],[-S,0,1,S*2],[S,0,1,S*2]].forEach(([x,z,w,d])=>{
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,H,d),adobe);
-    m.position.set(x,H/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m)});
-  // Здания
-  [{x:-40,z:-40,w:15,h:6,d:12},{x:40,z:-40,w:12,h:7,d:15},{x:-40,z:40,w:14,h:5,d:14},
-   {x:40,z:40,w:13,h:6,d:13},{x:0,z:-60,w:20,h:8,d:10},{x:0,z:60,w:18,h:7,d:12},
-   {x:-60,z:0,w:10,h:6,d:20},{x:60,z:0,w:12,h:7,d:18}].forEach(b=>{
-    const bd=new THREE.Mesh(new THREE.BoxGeometry(b.w,b.h,b.d),Math.random()>0.5?adobe:terra);
-    bd.position.set(b.x,b.h/2,b.z);bd.castShadow=bd.receiveShadow=true;scene.add(bd);obstacles.push(bd);
-    const r=new THREE.Mesh(new THREE.BoxGeometry(b.w+0.5,0.3,b.d+0.5),roofM);
-    r.position.set(b.x,b.h+0.15,b.z);r.castShadow=true;scene.add(r);
-    const door=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.5,0.1),new THREE.MeshStandardMaterial({color:0x1a0f08}));
-    door.position.set(b.x,1.25,b.z+b.d/2+0.05);scene.add(door);
-    // Окна
-    for(let i=0;i<3;i++){
-      const win=new THREE.Mesh(new THREE.BoxGeometry(1,1,0.1),new THREE.MeshStandardMaterial({color:0x222222}));
-      win.position.set(b.x-3+i*3,3,b.z+b.d/2+0.05);scene.add(win)}});
-  // Фонтан
-  const fb=new THREE.Mesh(new THREE.CylinderGeometry(4,4,1,24),new THREE.MeshStandardMaterial({color:0x8b7355,roughness:0.8}));
-  fb.position.set(0,0.5,0);fb.castShadow=fb.receiveShadow=true;scene.add(fb);obstacles.push(fb);
-  const fp=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,2,12),new THREE.MeshStandardMaterial({color:0x8b7355}));fp.position.set(0,2,0);scene.add(fp);
-  // Кактусы
-  for(let i=0;i<12;i++){let x,z;do{x=(Math.random()-0.5)*160;z=(Math.random()-0.5)*160}while(Math.sqrt(x*x+z*z)<15);
-    const t=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.5,3,8),cactus);
-    t.position.set(x,1.5,z);t.castShadow=true;scene.add(t);obstacles.push(t);
-    if(Math.random()>0.4){const a=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.3,1.5,8),cactus);
-      a.position.set(x+0.6,1.8,z);a.rotation.z=-Math.PI/3;a.castShadow=true;scene.add(a)}}
-  // Бочки и ящики
-  for(let i=0;i<20;i++){const x=(Math.random()-0.5)*140,z=(Math.random()-0.5)*140;
-    const m=Math.random()>0.5?new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,1.2,12),wood):new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),wood);
-    m.position.set(x,0.6,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m)}
-  // Детали: машины, заборы, фонари, скамейки, мусорки
-  // Машины
-  for(let i=0;i<4;i++){
-    const car=new THREE.Group();
-    const body=new THREE.Mesh(new THREE.BoxGeometry(2,1,4),new THREE.MeshStandardMaterial({color:Math.random()>0.5?0x444444:0x884422,roughness:0.5}));
-    body.position.y=0.7;body.castShadow=true;car.add(body);
-    const top=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.8,2),new THREE.MeshStandardMaterial({color:0x333333}));
-    top.position.y=1.6;top.castShadow=true;car.add(top);
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.2,12),new THREE.MeshStandardMaterial({color:0x111111}));
-    wheel.rotation.z=Math.PI/2;
-    [[-0.9,0.3,-1.2],[0.9,0.3,-1.2],[-0.9,0.3,1.2],[0.9,0.3,1.2]].forEach(([wx,wy,wz])=>{
-      const w=wheel.clone();w.position.set(wx,wy,wz);car.add(w)});
-    let x,z;do{x=(Math.random()-0.5)*120;z=(Math.random()-0.5)*120}while(Math.sqrt(x*x+z*z)<20);
-    car.position.set(x,0,z);car.rotation.y=Math.random()*Math.PI*2;
-    scene.add(car);obstacles.push(body)}
-  // Заборы
-  for(let i=0;i<8;i++){
-    const fence=new THREE.Mesh(new THREE.BoxGeometry(4,1.5,0.2),new THREE.MeshStandardMaterial({color:0x8b7355}));
-    fence.position.set((Math.random()-0.5)*140,0.75,(Math.random()-0.5)*140);
-    fence.castShadow=true;scene.add(fence);obstacles.push(fence)}
-  // Фонари
-  for(let i=0;i<6;i++){
-    const lamp=new THREE.Group();
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.1,4,8),metal);
-    pole.position.y=2;pole.castShadow=true;lamp.add(pole);
-    const light=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,8),new THREE.MeshBasicMaterial({color:0xffffaa}));
-    light.position.y=4.2;lamp.add(light);
-    const pl=new THREE.PointLight(0xffffaa,1,15);
-    pl.position.y=4.2;lamp.add(pl);
-    let x,z;do{x=(Math.random()-0.5)*140;z=(Math.random()-0.5)*140}while(Math.sqrt(x*x+z*z)<15);
-    lamp.position.set(x,0,z);scene.add(lamp)}
-  // Скамейки
+  const carBody=new THREE.MeshStandardMaterial({color:0x8b4513,roughness:0.6});
+  const crateMat=new THREE.MeshStandardMaterial({color:0x6b4423,roughness:0.8});
+  const whiteWall=new THREE.MeshStandardMaterial({color:0xf0e6d3,roughness:0.9});
+
+  // Пол — песчаная земля
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),ground);
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+
+  // Внешние стены арены (границы карты)
+  const wallH=10;
+  [[0,-100,200,1],[0,100,200,1],[-100,0,1,200],[100,0,1,200]].forEach(([x,z,w,d])=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,wallH,d),sandWallDark);
+    m.position.set(x,wallH/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m)});
+
+  // ===== T SPAWN (юго-восток) =====
+  // Открытая площадка
+  const tSpawnGround=new THREE.Mesh(new THREE.BoxGeometry(20,0.1,20),groundDark);
+  tSpawnGround.position.set(60,0.05,60);tSpawnGround.receiveShadow=true;scene.add(tSpawnGround);
+  // Стены T спавна
+  addWall(70,4,10,5,8,sandWall);  // восток
+  addWall(50,4,10,5,8,sandWall);  // запад
+  addWall(60,4,20,5,8,sandWallLight,true); // юг с проходом
+
+  // ===== CT SPAWN (северо-запад) =====
+  const ctSpawnGround=new THREE.Mesh(new THREE.BoxGeometry(20,0.1,20),groundDark);
+  ctSpawnGround.position.set(-60,0.05,-60);ctSpawnGround.receiveShadow=true;scene.add(ctSpawnGround);
+  addWall(-70,4,10,5,8,sandWall);
+  addWall(-50,4,10,5,8,sandWall);
+  addWall(-60,4,20,5,8,sandWallLight,true);
+
+  // ===== A LONG (длинный проход к A, восток) =====
+  // Две высокие стены по бокам
+  addWall(80,5,40,8,4,sandWall);  // восточная стена A Long
+  addWall(40,5,40,8,4,sandWall);  // западная стена A Long (отделяет от Mid)
+  // Пол A Long
+  const aLongFloor=new THREE.Mesh(new THREE.BoxGeometry(38,0.1,40),groundDark);
+  aLongFloor.position.set(60,0.05,0);aLongFloor.receiveShadow=true;scene.add(aLongFloor);
+  // Ящики на A Long (пит)
+  addCrate(55,1,10,crateMat);
+  addCrate(58,1,12,crateMat);
+  addCrate(55,2,10,crateMat);
+
+  // ===== A SITE (северо-восток) =====
+  const aSiteGround=new THREE.Mesh(new THREE.BoxGeometry(25,0.1,25),groundDark);
+  aSiteGround.position.set(60,0.05,-60);aSiteGround.receiveShadow=true;scene.add(aSiteGround);
+  // Стены A сайта
+  addWall(72,3,25,6,3,sandWall);
+  addWall(48,3,25,6,3,sandWall);
+  addWall(60,3,12,6,3,sandWall,true); // северная с проходом
+  // Платформа на A (как в оригинале)
+  const platform=new THREE.Mesh(new THREE.BoxGeometry(8,1.5,8),concrete);
+  platform.position.set(65,0.75,-65);platform.castShadow=platform.receiveShadow=true;scene.add(platform);obstacles.push(platform);
+  // Ящики на платформе
+  addCrate(63,2.5,-63,crateMat);
+  addCrate(67,2.5,-67,crateMat);
+  addCrate(65,2.5,-65,crateMat);
+  addCrate(65,3.5,-65,crateMat);
+  // Ящики на земле A
+  addCrate(55,1,-55,crateMat);
+  addCrate(58,1,-58,crateMat);
+  addCrate(55,2,-55,crateMat);
+  // Бочка
+  addBarrel(70,0.75,-55,metal);
+  addBarrel(70,0.75,-58,metal);
+  // Маркер сайта A
+  bombSites.A={position:new THREE.Vector3(60,0,-60),radius:8};
+  const siteA=new THREE.Mesh(new THREE.CircleGeometry(8,24),
+    new THREE.MeshStandardMaterial({color:0xff6b35,transparent:true,opacity:0.3}));
+  siteA.rotation.x=-Math.PI/2;siteA.position.set(60,0.02,-60);scene.add(siteA);
+  addLetter('A',60,2,-68,0xff6b35);
+
+  // ===== A SHORT / CATWALK (от Mid к A) =====
+  // Ступеньки/пандус
   for(let i=0;i<5;i++){
-    const bench=new THREE.Group();
-    const seat=new THREE.Mesh(new THREE.BoxGeometry(2,0.1,0.6),wood);
-    seat.position.y=0.5;bench.add(seat);
-    const back=new THREE.Mesh(new THREE.BoxGeometry(2,0.8,0.1),wood);
-    back.position.set(0,0.9,-0.25);bench.add(back);
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.5,0.6),metal);
-    [[-0.9,0.25,0],[0.9,0.25,0]].forEach(([lx,ly,lz])=>{const l=leg.clone();l.position.set(lx,ly,lz);bench.add(l)});
-    let x,z;do{x=(Math.random()-0.5)*140;z=(Math.random()-0.5)*140}while(Math.sqrt(x*x+z*z)<15);
-    bench.position.set(x,0,z);scene.add(bench);obstacles.push(seat)}
-  // Мусорки
+    const step=new THREE.Mesh(new THREE.BoxGeometry(4,0.3+i*0.3,2),concrete);
+    step.position.set(30,0.15+i*0.15,-30-i*2);step.castShadow=step.receiveShadow=true;
+    scene.add(step);obstacles.push(step)}
+  addWall(25,3,15,6,3,sandWall); // стена слева
+  addWall(35,3,15,6,3,sandWall); // стена справа
+
+  // ===== MID / CONNECTORS (центр) =====
+  const midFloor=new THREE.Mesh(new THREE.BoxGeometry(30,0.1,40),groundDark);
+  midFloor.position.set(0,0.05,0);midFloor.receiveShadow=true;scene.add(midFloor);
+  // Стены Mid
+  addWall(-15,4,40,8,4,sandWall);  // западная (отделяет от B Long)
+  addWall(15,4,40,8,4,sandWall);   // восточная (отделяет от A Long)
+  // Ящики в Mid
+  addCrate(-5,1,5,crateMat);
+  addCrate(-8,1,8,crateMat);
+  addCrate(5,1,-5,crateMat);
+  // Арка в Mid
+  addArch(0,4,-10,6,4,sandWall);
+
+  // ===== B TUNNELS (туннели к B) =====
+  // Туннель — крыша над проходом
+  const tunnelRoof=new THREE.Mesh(new THREE.BoxGeometry(8,0.5,30),concrete);
+  tunnelRoof.position.set(-30,4,40);tunnelRoof.castShadow=true;scene.add(tunnelRoof);
+  addWall(-34,4,30,8,2,sandWall);  // левая стена туннеля
+  addWall(-26,4,30,8,2,sandWall);  // правая стена туннеля
+  // Лестница в туннель
   for(let i=0;i<6;i++){
-    const trash=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,1,12),new THREE.MeshStandardMaterial({color:0x555555}));
-    trash.position.set((Math.random()-0.5)*140,0.5,(Math.random()-0.5)*140);
-    trash.castShadow=true;scene.add(trash);obstacles.push(trash)}
-  // Сайты бомбы
-  if(gameMode==='bots5'){
-    const sa=new THREE.Mesh(new THREE.CircleGeometry(6,24),new THREE.MeshStandardMaterial({color:0xff6b35,transparent:true,opacity:0.4}));
-    sa.rotation.x=-Math.PI/2;sa.position.set(-30,0.02,-50);scene.add(sa);
-    bombSites.A={position:new THREE.Vector3(-30,0,-50),radius:6};
-    const sb=new THREE.Mesh(new THREE.CircleGeometry(6,24),new THREE.MeshStandardMaterial({color:0x4a90e2,transparent:true,opacity:0.4}));
-    sb.rotation.x=-Math.PI/2;sb.position.set(30,0.02,50);scene.add(sb);
-    bombSites.B={position:new THREE.Vector3(30,0,50),radius:6};
-    // Буквы A и B
-    const letterA=new THREE.Mesh(new THREE.BoxGeometry(1,1.5,0.3),new THREE.MeshStandardMaterial({color:0xff6b35}));
-    letterA.position.set(-30,0.75,-50);scene.add(letterA);
-    const letterB=new THREE.Mesh(new THREE.BoxGeometry(1,1.5,0.3),new THREE.MeshStandardMaterial({color:0x4a90e2}));
-    letterB.position.set(30,0.75,50);scene.add(letterB)}
+    const step=new THREE.Mesh(new THREE.BoxGeometry(6,0.3,1),concrete);
+    step.position.set(-30,0.15+i*0.3,25+i);step.castShadow=step.receiveShadow=true;
+    scene.add(step);obstacles.push(step)}
+
+  // ===== B SITE (юго-запад) =====
+  const bSiteGround=new THREE.Mesh(new THREE.BoxGeometry(25,0.1,25),groundDark);
+  bSiteGround.position.set(-60,0.05,60);bSiteGround.receiveShadow=true;scene.add(bSiteGround);
+  // Стены B сайта
+  addWall(-72,3,25,6,3,sandWall);
+  addWall(-48,3,25,6,3,sandWall);
+  addWall(-60,3,12,6,3,sandWall,true);
+  // Платформа B (как в оригинале)
+  const bPlatform=new THREE.Mesh(new THREE.BoxGeometry(10,1.5,6),concrete);
+  bPlatform.position.set(-65,0.75,65);bPlatform.castShadow=bPlatform.receiveShadow=true;scene.add(bPlatform);obstacles.push(bPlatform);
+  // Ящики на B платформе
+  addCrate(-63,2.5,63,crateMat);
+  addCrate(-67,2.5,67,crateMat);
+  addCrate(-65,2.5,65,crateMat);
+  // Машина на B (как в оригинале)
+  addCar(-55,0,55,0x4a6b8a);
+  // Ящики на земле B
+  addCrate(-55,1,55,crateMat);
+  addCrate(-58,1,58,crateMat);
+  addCrate(-55,2,55,crateMat);
+  addBarrel(-70,0.75,55,metal);
+  addBarrel(-70,0.75,58,metal);
+  // Маркер сайта B
+  bombSites.B={position:new THREE.Vector3(-60,0,60),radius:8};
+  const siteB=new THREE.Mesh(new THREE.CircleGeometry(8,24),
+    new THREE.MeshStandardMaterial({color:0x4a90e2,transparent:true,opacity:0.3}));
+  siteB.rotation.x=-Math.PI/2;siteB.position.set(-60,0.02,60);scene.add(siteB);
+  addLetter('B',-60,2,68,0x4a90e2);
+
+  // ===== DOUBLE DOORS (двойные двери между Mid и B Tunnels) =====
+  const door1=new THREE.Mesh(new THREE.BoxGeometry(0.3,4,2),woodDoor);
+  door1.position.set(-15,2,20);door1.castShadow=true;scene.add(door1);obstacles.push(door1);
+  const door2=new THREE.Mesh(new THREE.BoxGeometry(0.3,4,2),woodDoor);
+  door2.position.set(-15,2,22);door2.castShadow=true;scene.add(door2);obstacles.push(door2);
+
+  // ===== SUICIDE (узкий проход) =====
+  addWall(-20,4,15,8,2,sandWall);
+  addWall(-10,4,15,8,2,sandWall);
+
+  // ===== ПАЛЬМЫ (вместо кактусов) =====
+  for(let i=0;i<8;i++){
+    let x,z;do{x=(Math.random()-0.5)*180;z=(Math.random()-0.5)*180}while(Math.sqrt(x*x+z*z)<15);
+    // Проверяем что не на сайтах
+    if(Math.abs(x-60)<15&&Math.abs(z+60)<15)continue;
+    if(Math.abs(x+60)<15&&Math.abs(z-60)<15)continue;
+    createPalm(x,z)}
+
+  // ===== ДОПОЛНИТЕЛЬНЫЕ ДЕТАЛИ =====
+  // Фонари
+  for(let i=0;i<8;i++){
+    const lamp=new THREE.Group();
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,4,8),metal);
+    pole.position.y=2;pole.castShadow=true;lamp.add(pole);
+    const light=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,8),new THREE.MeshBasicMaterial({color:0xffffaa}));
+    light.position.y=4.2;lamp.add(light);
+    const pl=new THREE.PointLight(0xffffaa,0.8,12);
+    pl.position.y=4.2;lamp.add(pl);
+    const positions=[[20,0,20],[-20,0,-20],[40,0,-20],[-40,0,20],[0,0,40],[0,0,-40],[80,0,0],[-80,0,0]];
+    lamp.position.set(...positions[i]);scene.add(lamp)}
+
+  // Мешки с песком (sandbags)
+  for(let i=0;i<15;i++){
+    const bag=new THREE.Mesh(new THREE.BoxGeometry(1,0.4,0.5),
+      new THREE.MeshStandardMaterial({color:0xb8a88a,roughness:1}));
+    let x,z;do{x=(Math.random()-0.5)*180;z=(Math.random()-0.5)*180}while(Math.sqrt(x*x+z*z)<15);
+    bag.position.set(x,0.2,z);bag.rotation.y=Math.random()*Math.PI;
+    bag.castShadow=bag.receiveShadow=true;scene.add(bag);obstacles.push(bag)}
+
+  // Деревянные поддоны
+  for(let i=0;i<10;i++){
+    const pallet=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.15,1.5),wood);
+    let x,z;do{x=(Math.random()-0.5)*180;z=(Math.random()-0.5)*180}while(Math.sqrt(x*x+z*z)<15);
+    pallet.position.set(x,0.075,z);pallet.rotation.y=Math.random()*Math.PI;
+    pallet.castShadow=pallet.receiveShadow=true;scene.add(pallet);obstacles.push(pallet)}
+}
+
+function addWall(x,y,z,w,h,d,mat,hasGap=false){
+  if(hasGap){
+    // Стена с проходом посередине
+    const halfW=(w-4)/2;
+    const left=new THREE.Mesh(new THREE.BoxGeometry(halfW,h,d),mat);
+    left.position.set(x-halfW/2-2,y,z);left.castShadow=left.receiveShadow=true;scene.add(left);obstacles.push(left);
+    const right=new THREE.Mesh(new THREE.BoxGeometry(halfW,h,d),mat);
+    right.position.set(x+halfW/2+2,y,z);right.castShadow=right.receiveShadow=true;scene.add(right);obstacles.push(right);
+  }else{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+    m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m)}
+}
+
+function addCrate(x,y,z,mat){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,1.5,1.5),mat);
+  m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m);
+  // Металлические полосы на ящике
+  const strip=new THREE.Mesh(new THREE.BoxGeometry(1.52,0.1,1.52),metal);
+  strip.position.set(x,y,z);scene.add(strip);
+}
+
+function addBarrel(x,y,z,mat){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,1.2,12),mat);
+  m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;scene.add(m);obstacles.push(m);
+}
+
+function addCar(x,y,z,color){
+  const car=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,1,4.5),new THREE.MeshStandardMaterial({color,roughness:0.5}));
+  body.position.y=0.7;body.castShadow=true;car.add(body);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(2,0.9,2.5),new THREE.MeshStandardMaterial({color:0x333333}));
+  top.position.y=1.65;top.castShadow=true;car.add(top);
+  const wheelMat=new THREE.MeshStandardMaterial({color:0x111111});
+  [[-1,0.3,-1.5],[1,0.3,-1.5],[-1,0.3,1.5],[1,0.3,1.5]].forEach(([wx,wy,wz])=>{
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.35,0.3,12),wheelMat);
+    w.rotation.z=Math.PI/2;w.position.set(wx,wy,wz);car.add(w)});
+  // Фары
+  const headlight=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.2,0.1),new THREE.MeshBasicMaterial({color:0xffffcc}));
+  headlight.position.set(-0.7,0.7,-2.3);car.add(headlight);
+  const headlight2=headlight.clone();headlight2.position.x=0.7;car.add(headlight2);
+  car.position.set(x,y,z);car.rotation.y=Math.PI/4;
+  scene.add(car);obstacles.push(body);
+}
+
+function addArch(x,y,z,w,h,mat){
+  // Арка — две колонны + перемычка
+  const col1=new THREE.Mesh(new THREE.BoxGeometry(1,h,1),mat);
+  col1.position.set(x-w/2+0.5,y+h/2,z);col1.castShadow=true;scene.add(col1);obstacles.push(col1);
+  const col2=new THREE.Mesh(new THREE.BoxGeometry(1,h,1),mat);
+  col2.position.set(x+w/2-0.5,y+h/2,z);col2.castShadow=true;scene.add(col2);obstacles.push(col2);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(w,1,1),mat);
+  top.position.set(x,y+h,z);top.castShadow=true;scene.add(top);obstacles.push(top);
+}
+
+function createPalm(x,z){
+  const g=new THREE.Group();
+  // Ствол
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.4,5,8),
+    new THREE.MeshStandardMaterial({color:0x6b4423,roughness:0.9}));
+  trunk.position.y=2.5;trunk.castShadow=true;g.add(trunk);
+  // Листья (конусы)
+  const leafMat=new THREE.MeshStandardMaterial({color:0x2d5016,roughness:0.8});
+  for(let i=0;i<6;i++){
+    const leaf=new THREE.Mesh(new THREE.ConeGeometry(1.5,1,6),leafMat);
+    const angle=(i/6)*Math.PI*2;
+    leaf.position.set(Math.cos(angle)*0.8,5,Math.sin(angle)*0.8);
+    leaf.rotation.z=Math.cos(angle)*0.5;
+    leaf.rotation.x=Math.sin(angle)*0.5;
+    leaf.castShadow=true;g.add(leaf)}
+  // Верхушка
+  const top=new THREE.Mesh(new THREE.SphereGeometry(0.8,8,8),leafMat);
+  top.position.y=5;top.castShadow=true;g.add(top);
+  g.position.set(x,0,z);scene.add(g);obstacles.push(trunk);
+}
+
+function addLetter(letter,x,y,z,color){
+  const mat=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:0.3});
+  const size=0.5;
+  const positions=letter==='A'?
+    [[-1,0],[0,0],[1,0],[-1,1],[1,1],[-1,2],[0,2],[1,2],[-1,3],[1,3],[-1,4],[0,4],[1,4]]:
+    [[-1,0],[0,0],[-1,1],[1,1],[-1,2],[0,2],[-1,3],[1,3],[-1,4],[0,4]];
+  positions.forEach(([px,py])=>{
+    const cube=new THREE.Mesh(new THREE.BoxGeometry(size,size,size),mat);
+    cube.position.set(x+px*size,y+py*size+0.2,z);scene.add(cube)});
 }
 
 function buildWeaponView(){
@@ -475,7 +647,9 @@ function drawHitmarker(){
 function spawnBot(){
   const team=Math.random()>0.5?'T':'CT';
   const bot=createPlayerModel(team);
-  let x,z;do{x=(Math.random()-0.5)*140;z=(Math.random()-0.5)*140}while(Math.sqrt(x*x+z*z)<20);
+  let x,z;
+  if(team==='T'){x=60+(Math.random()-0.5)*10;z=60+(Math.random()-0.5)*10}
+  else{x=-60+(Math.random()-0.5)*10;z=-60+(Math.random()-0.5)*10}
   bot.position.set(x,0,z);
   Object.assign(bot.userData,{health:100,speed:2+Math.random()*2,lastAttack:0,
     isBot:true,team,alive:true,kills:0,deaths:0});
@@ -505,20 +679,20 @@ function updateBots(delta){
             bot.userData.kills=(bot.userData.kills||0)+1;
             addKillFeedEntry({name:'BOT',team:bot.userData.team},{name:'BOT',team:target.bot.userData.team},'KALASH');
             setTimeout(()=>{if(gameActive){scene.remove(target.bot);const idx=bots.indexOf(target.bot);if(idx>=0)bots.splice(idx,1);spawnBot();updatePlayersList()}},5000)}}}}}
-  // Боты-террористы закладывают бомбу
+  // Боты-террористы идут закладывать бомбу
   if(player.team==='CT'&&!bomb.planted){
     const tBot=bots.find(b=>b.userData.team==='T'&&b.userData.alive!==false);
     if(tBot){
-      const siteA=bombSites.A.position;
-      const dist=tBot.position.distanceTo(siteA);
-      if(dist<10){tBot.position.x+=(siteA.x-tBot.position.x)*0.02;tBot.position.z+=(siteA.z-tBot.position.z)*0.02}
-      if(dist<3&&Math.random()<0.01){plantBomb(tBot.position)}}}
-  // Боты-CT разминируют
+      const site=bombSites.A.position;
+      const dist=tBot.position.distanceTo(site);
+      if(dist>3){tBot.position.x+=(site.x-tBot.position.x)*0.02;tBot.position.z+=(site.z-tBot.position.z)*0.02}
+      if(dist<3&&Math.random()<0.01){plantBomb(tBot.position.clone())}}}
+  // Боты-CT идут разминировать
   if(bomb.planted&&player.team==='T'){
     const ctBot=bots.find(b=>b.userData.team==='CT'&&b.userData.alive!==false);
     if(ctBot){
       const dist=ctBot.position.distanceTo(bomb.position);
-      if(dist<10){ctBot.position.x+=(bomb.position.x-ctBot.position.x)*0.02;ctBot.position.z+=(bomb.position.z-ctBot.position.z)*0.02}
+      if(dist>2){ctBot.position.x+=(bomb.position.x-ctBot.position.x)*0.02;ctBot.position.z+=(bomb.position.z-ctBot.position.z)*0.02}
       if(dist<2&&Math.random()<0.02){defuseBomb()}}}
 }
 
@@ -576,26 +750,20 @@ function switchWeapon(idx){if(player.inventory[idx]){player.currentWeapon=player
 
 function interactBomb(){
   if(!roundState.active)return;
-  // Закладка бомбы (только T)
   if(player.team==='T'&&!bomb.planted){
     const siteA=bombSites.A.position;
     const siteB=bombSites.B.position;
     const distA=camera.position.distanceTo(siteA);
     const distB=camera.position.distanceTo(siteB);
     if(distA<8||distB<8){
-      plantBomb(camera.position);
-      setStatus('BOMB PLANTED!','#f00')}}
-  // Разминирование (только CT)
+      isPlanting=true;plantStart=Date.now();
+      setStatus('Planting... Hold E','#ff0')}}
   if(player.team==='CT'&&bomb.planted){
     const dist=camera.position.distanceTo(bomb.position);
     if(dist<3){
-      isDefusing=true;
+      isDefusing=true;defuseStart=Date.now();
       document.getElementById('defuseBar').style.display='block';
-      setTimeout(()=>{
-        if(isDefusing&&bomb.planted){
-          defuseBomb();
-          isDefusing=false;
-          document.getElementById('defuseBar').style.display='none'}},5000)}}
+      setStatus('Defusing... Hold E','#ff0')}}
 }
 
 // ============ ЗАКУП ============
@@ -744,7 +912,7 @@ function die(killerTeam,weaponName){player.alive=false;player.deaths++;
   addKillFeedEntry({name:'BOT',team:killerTeam},{name:'YOU',team:player.team},weaponName);
   setTimeout(respawn,3000)}
 function respawn(){player.health=100;player.alive=true;
-  camera.position.set((Math.random()-0.5)*40,1.7,(Math.random()-0.5)*40);
+  camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);
   for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
   updateHUD()}
 function showRoundEnd(w,r){const el=document.getElementById('roundEnd');
@@ -784,7 +952,7 @@ function endRound(winner,reason){roundState.active=false;
 function startNewRound(){roundState.active=false;roundState.inFreeze=true;
   roundState.freezeTime=5;roundState.timeLeft=105;
   player.health=100;player.alive=true;player.money+=300;
-  camera.position.set(player.team==='T'?-60:60,1.7,player.team==='T'?-60:60);
+  camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);
   for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
   bots.forEach(b=>scene.remove(b));bots=[];
   for(let i=0;i<10;i++)spawnBot();
@@ -801,7 +969,7 @@ function updatePlayer(delta){if(!player.alive||roundState.inFreeze)return;
   if(dir.length()>0)dir.normalize();
   velocity.x=dir.x*speed;velocity.z=dir.z*speed;velocity.y-=20*delta;
   const np=camera.position.clone();np.x+=velocity.x*delta;np.z+=velocity.z*delta;np.y+=velocity.y*delta;
-  np.x=Math.max(-89,Math.min(89,np.x));np.z=Math.max(-89,Math.min(89,np.z));
+  np.x=Math.max(-99,Math.min(99,np.x));np.z=Math.max(-99,Math.min(99,np.z));
   let canMove=true;
   for(const o of obstacles){const box=new THREE.Box3().setFromObject(o);
     const pb=new THREE.Box3(new THREE.Vector3(np.x-0.4,0,np.z-0.4),new THREE.Vector3(np.x+0.4,2,np.z+0.4));
@@ -810,7 +978,19 @@ function updatePlayer(delta){if(!player.alive||roundState.inFreeze)return;
   if(np.y<1.7){camera.position.y=1.7;velocity.y=0;canJump=true}else camera.position.y=np.y;
   if(dir.length()>0&&canJump){const bs=moveState.run?12:8,ba=moveState.run?0.03:0.02;
     weapon.position.y=-0.3+Math.sin(clock.elapsedTime*bs)*ba;weapon.position.x=0.3+Math.cos(clock.elapsedTime*bs*0.5)*ba*0.5}
-  if(mouseDown&&WEAPONS[player.currentWeapon]?.auto)shoot()}
+  if(mouseDown&&WEAPONS[player.currentWeapon]?.auto)shoot();
+  // Обработка удержания E для бомбы
+  const now=Date.now();
+  if(isPlanting){
+    const elapsed=(now-plantStart)/1000;
+    if(elapsed>=3){plantBomb(camera.position.clone());isPlanting=false;setStatus('BOMB PLANTED!','#f00')}
+  }else{isPlanting=false}
+  if(isDefusing){
+    const elapsed=(now-defuseStart)/1000;
+    document.getElementById('defuseFill').style.width=(elapsed/5*100)+'%';
+    if(elapsed>=5){defuseBomb();isDefusing=false;document.getElementById('defuseBar').style.display='none'}
+  }else{isDefusing=false;document.getElementById('defuseBar').style.display='none'}
+}
 function updateParticles(delta){for(let i=particles.length-1;i>=0;i--){const p=particles[i];
   p.position.add(p.userData.velocity.clone().multiplyScalar(delta));p.userData.velocity.y-=10*delta;p.userData.life-=delta;
   if(p.userData.life<=0){scene.remove(p);particles.splice(i,1)}}}
