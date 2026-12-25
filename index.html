@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <title>STACK ON</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="importmap">
+{"imports":{"trystero":"https://cdn.jsdelivr.net/npm/trystero@0.21.0/+esm"}}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -32,8 +35,17 @@ button{padding:12px 24px;font-family:'Black Ops One',cursive;font-size:20px;lett
   border:2px solid #f4e4c1;cursor:pointer;transition:all 0.2s;
   box-shadow:0 4px 0 #5a2d0c,0 6px 12px rgba(0,0,0,0.5);text-transform:uppercase}
 button:hover{background:linear-gradient(180deg,#f4e4c1 0%,#d4a574 100%);transform:translateY(-2px)}
+button.secondary{background:linear-gradient(180deg,#8b4513 0%,#5a2d0c 100%);color:#f4e4c1}
+button.green{background:linear-gradient(180deg,#4caf50 0%,#2e7d32 100%);color:#fff}
 button.mode-btn{width:100%;margin:5px 0;text-align:left;padding-left:15px}
 button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 100%);border-color:#ffb347}
+input[type="text"]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-size:18px;
+  background:#1a0f08;color:#f4e4c1;border:2px solid #d4a574;border-radius:4px;
+  letter-spacing:3px;text-align:center;text-transform:uppercase;margin:10px 0}
+input[type="text"]::placeholder{color:#8b4513}
+input[type="text"]:focus{outline:none;border-color:#ffb347}
+#roomIdDisplay{font-family:'Black Ops One',cursive;font-size:32px;color:#ffb347;background:#1a0f08;
+  padding:10px;border:2px dashed #ffb347;text-align:center;letter-spacing:5px;margin:10px 0;cursor:pointer}
 #status{color:#ffb347;margin-top:15px;text-align:center;min-height:24px;font-size:18px}
 #hud{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;display:none}
 #crosshairCanvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);image-rendering:pixelated}
@@ -61,7 +73,7 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
 #roundTimer{color:#ffb347;font-size:28px}#bombStatus{font-size:18px;color:#ff0;letter-spacing:2px}
 #playersList{position:absolute;top:20px;left:20px;
   background:linear-gradient(135deg,rgba(42,24,16,0.9),rgba(139,69,19,0.8));
-  padding:12px 18px;border:2px solid #d4a574;border-radius:4px;font-size:14px;min-width:200px}
+  padding:12px 18px;border:2px solid #d4a574;border-radius:4px;font-size:14px;min-width:220px}
 #playersList h3{color:#ffb347;margin-bottom:8px;font-size:16px;border-bottom:1px solid #d4a574;padding-bottom:5px}
 .player-entry{display:flex;justify-content:space-between;padding:3px 0}
 .player-entry.me{color:#ffb347;font-weight:bold}
@@ -70,8 +82,7 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
   background:radial-gradient(circle,transparent 40%,rgba(139,0,0,0.7) 100%);
   opacity:0;pointer-events:none;z-index:5;transition:opacity 0.2s}
 #killFeed{position:absolute;top:80px;right:20px;display:flex;flex-direction:column;gap:5px}
-.kill-entry{background:rgba(42,24,16,0.85);padding:6px 12px;border-left:3px solid #ffb347;
-  font-size:14px;animation:fadeOut 4s forwards}
+.kill-entry{background:rgba(42,24,16,0.85);padding:6px 12px;border-left:3px solid #ffb347;font-size:14px;animation:fadeOut 4s forwards}
 @keyframes fadeOut{0%,70%{opacity:1}100%{opacity:0}}
 #roundEnd{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);
   display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50}
@@ -88,24 +99,19 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
   pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);letter-spacing:2px}
 .name-tag.t{border-color:#ff6b35;color:#ff6b35}
 .name-tag.ct{border-color:#4a90e2;color:#4a90e2}
-#controls{margin-top:20px;color:#d4a574;font-size:13px;text-align:center;line-height:2;
-  background:rgba(0,0,0,0.4);padding:15px;border-radius:6px}
+#controls{margin-top:20px;color:#d4a574;font-size:13px;text-align:center;line-height:2;background:rgba(0,0,0,0.4);padding:15px;border-radius:6px}
 #controls span{color:#ffb347;font-weight:bold}
-
-/* КРУГЛОЕ МЕНЮ ЗАКУПА */
-#buyMenu{position:fixed;top:0;left:0;width:100%;height:100%;
-  background:rgba(0,0,0,0.7);display:none;z-index:100;pointer-events:auto}
+#buyMenu{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;z-index:100;pointer-events:auto}
 #buyCanvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
-#buyInfo{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
-  background:rgba(42,24,16,0.9);padding:15px 30px;border:2px solid #d4a574;
-  border-radius:6px;text-align:center;font-family:'Black Ops One',cursive}
+#buyInfo{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(42,24,16,0.9);
+  padding:15px 30px;border:2px solid #d4a574;border-radius:6px;text-align:center;font-family:'Black Ops One',cursive}
 #buyInfo .name{font-size:28px;color:#ffb347}
 #buyInfo .price{font-size:20px;color:#0f0;margin-top:5px}
 #buyInfo .desc{font-size:14px;color:#d4a574;margin-top:5px}
-#buyHint{position:absolute;top:30px;left:50%;transform:translateX(-50%);
-  color:#ffb347;font-family:'Black Ops One',cursive;font-size:20px;letter-spacing:3px}
-
-#startBtn{margin-top:20px;padding:15px 40px;font-size:24px}
+#buyHint{position:absolute;top:30px;left:50%;transform:translateX(-50%);color:#ffb347;font-family:'Black Ops One',cursive;font-size:20px;letter-spacing:3px}
+.net-row{display:flex;gap:8px;margin:8px 0}
+.net-row button{flex:1;font-size:16px;padding:10px 8px}
+#ping{position:absolute;top:20px;right:20px;background:rgba(42,24,16,0.9);padding:8px 16px;border:2px solid #d4a574;border-radius:4px;font-family:'Black Ops One',cursive;color:#0f0}
 </style>
 </head>
 <body>
@@ -129,27 +135,37 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
     </div>
     <div class="panel">
       <h2>GAME MODE</h2>
-      <button class="mode-btn selected" onclick="selectMode('bots5', this)">BOTS 5v5<br><span style="font-size:14px;font-family:Oswald">Play with 10 bots</span></button>
-      <button class="mode-btn" onclick="selectMode('bots1', this)">DUEL 1v1<br><span style="font-size:14px;font-family:Oswald">Duel with bot</span></button>
+      <button class="mode-btn selected" onclick="selectMode('duel', this)">DUEL 1v1 ONLINE<br><span style="font-size:14px;font-family:Oswald">1 vs 1 with friends</span></button>
+      <button class="mode-btn" onclick="selectMode('tdm', this)">TEAM DEATHMATCH<br><span style="font-size:14px;font-family:Oswald">T vs CT, first to 30</span></button>
       <button class="mode-btn" onclick="selectMode('ffa', this)">FREE FOR ALL<br><span style="font-size:14px;font-family:Oswald">Everyone vs everyone</span></button>
+      <button class="mode-btn" onclick="selectMode('bots5', this)">BOTS 5v5 (OFFLINE)<br><span style="font-size:14px;font-family:Oswald">Play vs bots</span></button>
+    </div>
+    <div class="panel">
+      <h2>NETWORK</h2>
+      <button class="green" onclick="findMatch()">FIND MATCH (AUTO)</button>
+      <button onclick="createRoom()">CREATE ROOM</button>
+      <div id="roomIdDisplay" style="display:none" onclick="copyRoomId()"></div>
+      <div id="hostStatus" style="color:#d4a574;font-size:13px;margin-top:10px"></div>
+      <div style="margin-top:15px;border-top:1px solid #8b4513;padding-top:15px">
+        <input type="text" id="joinRoomId" placeholder="ROOM ID">
+        <button class="secondary" onclick="joinRoom()" style="width:100%">JOIN</button>
+      </div>
     </div>
     <div class="panel">
       <h2>ARSENAL</h2>
       <div style="font-size:13px;line-height:2">
-        <div><span style="color:#ffb347">PISTOLS:</span> SIDEARM, DUALS, REVOLVER</div>
+        <div><span style="color:#ffb347">PISTOLS:</span> SIDEARM, DUALS, REVOLVER, FIVESEVEN, TEC9</div>
         <div><span style="color:#ffb347">SMG:</span> RAPID, VECTOR</div>
         <div><span style="color:#ffb347">RIFLES:</span> KALASH, CARBINE, BULL</div>
         <div><span style="color:#ff6b35">SNIPERS:</span> MAGNUM (1-shot), SCOUTER</div>
         <div><span style="color:#ff6b35">HEAVY:</span> VULCAN, HAMMER</div>
-        <div><span style="color:#ff0">GRENADES:</span> FRAG, FLASH, SMOKE, FIRE, DECOY</div>
       </div>
     </div>
   </div>
-  <button id="startBtn" onclick="startGame()">START GAME</button>
   <div id="status"></div>
   <div id="controls">
-    <div><span>WASD</span> move | <span>MOUSE</span> look | <span>LMB</span> fire | <span>R</span> reload | <span>B</span> buy menu</div>
-    <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>1-5</span> weapon | <span>G</span> drop</div>
+    <div><span>WASD</span> move | <span>MOUSE</span> look | <span>LMB</span> fire | <span>R</span> reload | <span>B</span> buy</div>
+    <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>1-5</span> weapon</div>
   </div>
 </div>
 
@@ -163,6 +179,7 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
     <span id="roundTimer">1:45</span>
     <span id="bombStatus"></span>
   </div>
+  <div id="ping">PING: 0ms</div>
   <div id="playersList"><h3>PLAYERS</h3><div id="playersListContent"></div></div>
   <div id="stats">
     <div><span class="label">HP:</span> <span class="value" id="health">100</span></div>
@@ -188,7 +205,7 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
 
 <div id="buyMenu">
   <canvas id="buyCanvas" width="700" height="700"></canvas>
-  <div id="buyHint">SELECT WEAPON - CLICK OR PRESS 1-6</div>
+  <div id="buyHint">CLICK CATEGORY - CLICK ITEM TO BUY - ESC TO CLOSE</div>
   <div id="buyInfo">
     <div class="name" id="buyName">SIDEARM</div>
     <div class="price" id="buyPrice">$0</div>
@@ -196,7 +213,9 @@ button.mode-btn.selected{background:linear-gradient(180deg,#ffb347 0%,#d4a574 10
   </div>
 </div>
 
-<script>
+<script type="module">
+import {joinRoom} from 'trystero';
+
 // ============ ЭЛО ============
 const ELO={
   load:()=>parseInt(localStorage.getItem('stackon_elo')||'1000'),
@@ -210,14 +229,15 @@ const ELO={
     document.getElementById('ratingLevel').textContent=l;
     document.getElementById('ratingFill').style.width=((r-1000)%100)+'%'}
 };
+ELO.updateUI();
 
 // ============ ОРУЖИЕ ============
 const WEAPONS={
   'SIDEARM':{damage:25,fireRate:150,magSize:20,reserve:120,spread:0.02,reload:2200,auto:false,price:0,type:'pistol',team:'CT',desc:'Standard CT sidearm'},
-  'DUALS':{damage:22,fireRate:120,magSize:30,reserve:120,spread:0.03,reload:2800,auto:false,price:400,type:'pistol',team:'T',desc:'Dual pistols, high fire rate'},
+  'DUALS':{damage:22,fireRate:120,magSize:30,reserve:120,spread:0.03,reload:2800,auto:false,price:400,type:'pistol',team:'T',desc:'Dual pistols'},
   'REVOLVER':{damage:60,fireRate:800,magSize:8,reserve:32,spread:0.01,reload:3000,auto:false,price:600,type:'pistol',team:'ANY',desc:'High damage revolver'},
-  'FIVESEVEN':{damage:28,fireRate:140,magSize:20,reserve:100,spread:0.018,reload:2400,auto:false,price:500,type:'pistol',team:'CT',desc:'Armor-piercing CT pistol'},
-  'TEC9':{damage:24,fireRate:100,magSize:32,reserve:120,spread:0.025,reload:2300,auto:true,price:500,type:'pistol',team:'T',desc:'Auto T pistol'},
+  'FIVESEVEN':{damage:28,fireRate:140,magSize:20,reserve:100,spread:0.018,reload:2400,auto:false,price:500,type:'pistol',team:'CT',desc:'Armor-piercing pistol'},
+  'TEC9':{damage:24,fireRate:100,magSize:32,reserve:120,spread:0.025,reload:2300,auto:true,price:500,type:'pistol',team:'T',desc:'Auto pistol'},
   'RAPID':{damage:22,fireRate:70,magSize:35,reserve:105,spread:0.02,reload:2200,auto:true,price:1250,type:'smg',desc:'Fast SMG'},
   'VECTOR':{damage:20,fireRate:60,magSize:30,reserve:120,spread:0.015,reload:2000,auto:true,price:1500,type:'smg',desc:'Ultra-fast SMG'},
   'KALASH':{damage:32,fireRate:100,magSize:30,reserve:90,spread:0.025,reload:2500,auto:true,price:2700,type:'rifle',team:'T',desc:'Powerful assault rifle'},
@@ -228,15 +248,23 @@ const WEAPONS={
   'VULCAN':{damage:18,fireRate:50,magSize:100,reserve:200,spread:0.04,reload:5000,auto:true,price:5000,type:'heavy',desc:'Minigun'},
   'HAMMER':{damage:80,fireRate:800,magSize:7,reserve:32,spread:0.03,reload:3500,auto:false,price:2000,type:'heavy',desc:'Shotgun'}
 };
+const buyCategories=['PISTOLS','SMG','RIFLES','SNIPERS','HEAVY'];
+const buyCategoryItems={
+  'PISTOLS':['SIDEARM','DUALS','REVOLVER','FIVESEVEN','TEC9'],
+  'SMG':['RAPID','VECTOR'],
+  'RIFLES':['KALASH','CARBINE','BULL'],
+  'SNIPERS':['MAGNUM','SCOUTER'],
+  'HEAVY':['VULCAN','HAMMER']
+};
 
 // ============ СОСТОЯНИЕ ============
-let players={},bots=[],obstacles=[],particles=[];
-let gameMode='bots5';
+let gameMode='duel';
 let scene,camera,renderer,clock;
+let remotePlayers={},bots=[],obstacles=[],particles=[];
 let player={health:100,kills:0,deaths:0,score:0,alive:true,team:'CT',
-  currentWeapon:'SIDEARM',weapons:{},hasBomb:false,money:800,inventory:['SIDEARM']};
+  currentWeapon:'SIDEARM',weapons:{},money:800,inventory:['SIDEARM']};
 let bombSites={A:null,B:null};
-let bomb={planted:false,position:null,timer:0,planter:null};
+let bomb={planted:false,position:null,timer:0};
 let roundState={active:false,timeLeft:105,freezeTime:5,inFreeze:false,scoreT:0,scoreCT:0,round:1,halfReached:false};
 let moveState={forward:false,backward:false,left:false,right:false,run:false};
 let velocity=new THREE.Vector3(),canJump=true,isLocked=false;
@@ -244,20 +272,125 @@ let lastShot=0,reloading=false,gameActive=false,mouseDown=false;
 let euler=new THREE.Euler(0,0,0,'YXZ');
 let weapon,muzzleFlash;
 let buyMenuOpen=false,buySelected=0;
-let buyCategories=['PISTOLS','SMG','RIFLES','SNIPERS','HEAVY','GRENADES'];
-let buyCategoryItems={
-  'PISTOLS':['SIDEARM','DUALS','REVOLVER','FIVESEVEN','TEC9'],
-  'SMG':['RAPID','VECTOR'],
-  'RIFLES':['KALASH','CARBINE','BULL'],
-  'SNIPERS':['MAGNUM','SCOUTER'],
-  'HEAVY':['VULCAN','HAMMER'],
-  'GRENADES':['FRAG','FLASH','SMOKE','FIRE','DECOY']
-};
+let myId=null,isHost=false;
+
+// ============ СЕТЬ (TRYSTERO) ============
+let room=null, sendState,getShoot,onShoot,getHit,onHit,getKill,onKill;
+let netTimers=[];
 
 function setStatus(m,c='#ffb347'){const s=document.getElementById('status');s.textContent=m;s.style.color=c}
-function selectMode(m,b){gameMode=m;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}
+window.selectMode=function(m,b){gameMode=m;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};
+function genId(){return Math.random().toString(36).substring(2,8).toUpperCase()}
+
+function setupActions(){
+  const [ss]=room.makeAction('state'); sendState=ss;
+  const [sSh,gSh]=room.makeAction('shoot'); getShoot=gSh;
+  const [sH,gH]=room.makeAction('hit'); getHit=gH;
+  const [sK,gK]=room.makeAction('kill'); getKill=gK;
+  getShoot((data,pid)=>onPlayerShot(pid,data.o,data.d));
+  getHit((data,pid)=>{
+    if(data.t===myId){player.health-=data.d;updateHUD();showDamage();
+      if(player.health<=0)die(pid,data.w)}
+  });
+  getKill((data,pid)=>{
+    addKillFeedEntry({name:'PLAYER',team:data.kt},{name:data.v==='YOU'?'YOU':'PLAYER',team:data.vt},data.w);
+    if(data.v==='YOU'){player.alive=false;player.deaths++;updateHUD();
+      if(gameMode!=='bots5')setTimeout(respawn,3000)}
+    if(data.k===myId){player.kills++;player.score+=data.h?200:100;updateHUD()}
+  });
+  room.addPeer((peerId,peers)=>{
+    assignTeam(peerId,peers);
+    createRemote(peerId);
+    setStatus('Connected: '+peers.length+' peer(s)','#0f0');
+    updatePlayersList();
+  });
+  room.removePeer((peerId)=>{
+    if(remotePlayers[peerId]){
+      scene.remove(remotePlayers[peerId].model);
+      remotePlayers[peerId].nameTag.remove();
+      delete remotePlayers[peerId];
+    }
+    updatePlayersList();
+  });
+}
+
+function assignTeam(peerId,peers){
+  if(gameMode==='ffa'||gameMode==='bots5'){player.team='FFA';return}
+  const all=[myId,...peers].sort();
+  const idx=all.indexOf(myId);
+  player.team=idx%2===0?'T':'CT';
+}
+
+function updateHost(){
+  if(!room)return;
+  const peers=Object.keys(room.getPeers());
+  const all=[myId,...peers].sort();
+  isHost=all[0]===myId;
+}
+
+function createRoom(){
+  const id=genId();
+  enterRoom(id);
+  document.getElementById('roomIdDisplay').style.display='block';
+  document.getElementById('roomIdDisplay').textContent='ID: '+id+' (click to copy)';
+  setStatus('Room created! Share ID: '+id,'#0f0');
+}
+window.createRoom=createRoom;
+
+function joinRoom(){
+  const id=document.getElementById('joinRoomId').value.trim().toUpperCase();
+  if(!id){setStatus('Enter ID','#f00');return}
+  enterRoom(id);
+  setStatus('Joining room '+id+'...','#ffb347');
+}
+window.joinRoom=joinRoom;
+
+function findMatch(){
+  const rooms=['quick-1','quick-2','quick-3','quick-4'];
+  enterRoom(rooms[Math.floor(Math.random()*rooms.length)]);
+  setStatus('Searching match... waiting for opponent','#ffb347');
+}
+window.findMatch=findMatch;
+
+function enterRoom(id){
+  if(room){room.leave();netTimers.forEach(clearTimeout)}
+  myId='p'+Math.random().toString(36).substr(2,6);
+  try{
+    room=joinRoom({appId:'stackon-2026',relayUrls:['wss://relay.trystero.dev/']},id);
+  }catch(e){
+    room=joinRoom({appId:'stackon-2026'},id);
+  }
+  setupActions();
+  updateHost();
+  const iv=setInterval(updateHost,2000);netTimers.push(iv);
+  setTimeout(()=>{
+    if(gameMode!=='bots5')launch();
+  },1500);
+}
+window.copyRoomId=function(){
+  const t=document.getElementById('roomIdDisplay').textContent.replace('ID: ','').replace(' (click to copy)','');
+  navigator.clipboard.writeText(location.origin+location.pathname+'?room='+t);
+  setStatus('Link copied! Send to friend','#0f0');
+};
+
+// авто-джойн по ссылке
+const urlRoom=new URLSearchParams(location.search).get('room');
+if(urlRoom){document.getElementById('joinRoomId').value=urlRoom}
 
 // ============ ИГРОКИ ============
+function createRemote(peerId){
+  const team=gameMode==='ffa'||gameMode==='bots5'?'FFA':(peerId<myId?'T':'CT');
+  const model=createPlayerModel(team);
+  model.position.set((Math.random()-0.5)*40,0,(Math.random()-0.5)*40);
+  scene.add(model);
+  const nameTag=document.createElement('div');
+  nameTag.className='name-tag '+(team==='T'?'t':'ct');
+  nameTag.textContent='PLAYER ['+team+']';
+  document.body.appendChild(nameTag);
+  remotePlayers[peerId]={id:peerId,model,nameTag,health:100,alive:true,team,
+    targetPos:{x:0,y:0,z:0},targetRot:0};
+}
+
 function createPlayerModel(team){
   const g=new THREE.Group();
   const bodyColor=team==='T'?0x8b4513:0x2c5f8d;
@@ -283,12 +416,14 @@ function updatePlayersList(){
   const c=document.getElementById('playersListContent');if(!c)return;
   let h=`<div class="player-entry me" style="color:${player.team==='T'?'#ff6b35':'#4a90e2'}">
     <span>> YOU [${player.team}]</span><span>${Math.max(0,Math.floor(player.health))} | ${player.kills}/${player.deaths}</span></div>`;
-  for(const bot of bots){
-    h+=`<div class="player-entry ${bot.userData.alive!==false?'':'dead'}" style="color:${bot.userData.team==='T'?'#ff6b35':'#4a90e2'}">
-      <span>* [${bot.userData.team}]</span><span>${Math.max(0,Math.floor(bot.userData.health))} | ${bot.userData.kills||0}/${bot.userData.deaths||0}</span></div>`}
+  for(const pid in remotePlayers){const p=remotePlayers[pid];
+    h+=`<div class="player-entry ${p.alive?'':'dead'}" style="color:${p.team==='T'?'#ff6b35':'#4a90e2'}">
+      <span>* [${p.team}]</span><span>${Math.max(0,Math.floor(p.health))} | -/-</span></div>`}
+  for(const b of bots){
+    h+=`<div class="player-entry ${b.userData.alive!==false?'':'dead'}" style="color:${b.userData.team==='T'?'#ff6b35':'#4a90e2'}">
+      <span>* BOT [${b.userData.team}]</span><span>${Math.max(0,Math.floor(b.userData.health))}</span></div>`}
   c.innerHTML=h;
 }
-
 function addKillFeedEntry(k,v,w){
   const f=document.getElementById('killFeed');const e=document.createElement('div');
   e.className='kill-entry';
@@ -407,17 +542,16 @@ function drawHitmarker(){
   ctx.fillStyle='#ffb347';ctx.fillRect(22,22,4,4);
 }
 
-// ============ БОТЫ ============
+// ============ БОТЫ (только offline режим) ============
 function spawnBot(){
   const team=Math.random()>0.5?'T':'CT';
   const bot=createPlayerModel(team);
   let x,z;do{x=(Math.random()-0.5)*140;z=(Math.random()-0.5)*140}while(Math.sqrt(x*x+z*z)<20);
   bot.position.set(x,0,z);
   Object.assign(bot.userData,{health:100,speed:2+Math.random()*2,lastAttack:0,
-    isBot:true,team,alive:true,kills:0,deaths:0});
+    isBot:true,team,alive:true});
   scene.add(bot);bots.push(bot);
 }
-
 function updateBots(delta){
   if(!roundState.active)return;
   const now=Date.now();
@@ -437,10 +571,9 @@ function updateBots(delta){
       if(Math.random()<Math.max(0.1,1-minDist/50)){const dmg=15+Math.floor(Math.random()*10);
         if(target.isPlayer){player.health-=dmg;updateHUD();showDamage();if(player.health<=0)die(bot.userData.team,'KALASH')}
         else{target.bot.userData.health-=dmg;
-          if(target.bot.userData.health<=0){target.bot.userData.alive=false;target.bot.userData.deaths=(target.bot.userData.deaths||0)+1;
-            bot.userData.kills=(bot.userData.kills||0)+1;
+          if(target.bot.userData.health<=0){target.bot.userData.alive=false;target.bot.visible=false;
             addKillFeedEntry({name:'BOT',team:bot.userData.team},{name:'BOT',team:target.bot.userData.team},'KALASH');
-            setTimeout(()=>{if(gameActive){scene.remove(target.bot);const idx=bots.indexOf(target.bot);if(idx>=0)bots.splice(idx,1);spawnBot()}},5000)}}}}}
+            setTimeout(()=>{if(gameActive){scene.remove(target.bot);const idx=bots.indexOf(target.bot);if(idx>=0)bots.splice(idx,1);spawnBot();updatePlayersList()}},5000)}}}}}
 }
 
 // ============ УПРАВЛЕНИЕ ============
@@ -467,9 +600,9 @@ function onKeyUp(e){switch(e.code){
   case 'ShiftLeft':moveState.run=false;break}}
 function switchWeapon(idx){if(player.inventory[idx]){player.currentWeapon=player.inventory[idx];updateHUD()}}
 
-// ============ КРУГЛОЕ МЕНЮ ЗАКУПА ============
+// ============ ЗАКУП ============
 function toggleBuyMenu(){
-  if(!roundState.inFreeze)return;
+  if(!roundState.inFreeze&&gameMode==='bots5')return;
   buyMenuOpen=!buyMenuOpen;
   document.getElementById('buyMenu').style.display=buyMenuOpen?'block':'none';
   if(buyMenuOpen){buySelected=0;drawBuyMenu()}
@@ -495,7 +628,7 @@ function drawBuyMenu(){
     const tx=cx+Math.cos(midAngle)*(r*0.7);
     const ty=cy+Math.sin(midAngle)*(r*0.7);
     ctx.fillStyle=isSelected?'#ffb347':'#f4e4c1';
-    ctx.font='bold 18px "Black Ops One"';
+    ctx.font='bold 16px "Black Ops One"';
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(buyCategories[i],tx,ty);
   }
@@ -513,10 +646,10 @@ function drawBuyMenu(){
     const ix=cx+Math.cos(a)*180;
     const iy=cy+Math.sin(a)*180;
     ctx.fillStyle='rgba(26,15,8,0.8)';
-    ctx.beginPath();ctx.arc(ix,iy,30,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(ix,iy,32,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#d4a574';ctx.stroke();
     ctx.fillStyle='#f4e4c1';
-    ctx.font='12px "Black Ops One"';
+    ctx.font='11px "Black Ops One"';
     ctx.textAlign='center';
     const w=WEAPONS[items[i]];
     ctx.fillText(items[i],ix,iy-5);
@@ -534,8 +667,7 @@ function handleBuyClick(e){
   const angle=Math.atan2(y,x)+Math.PI/2;
   const normalizedAngle=(angle+Math.PI*2)%(Math.PI*2);
   const catIdx=Math.floor(normalizedAngle/(Math.PI*2/buyCategories.length))%buyCategories.length;
-  buySelected=catIdx;
-  drawBuyMenu();
+  if(catIdx!==buySelected){buySelected=catIdx;drawBuyMenu();return}
   const items=buyCategoryItems[buyCategories[buySelected]];
   if(items.length>0)buyItem(items[0]);
 }
@@ -568,7 +700,27 @@ function shoot(){
   camera.getWorldDirection(dir);
   dir.x+=(Math.random()-0.5)*w.spread;dir.y+=(Math.random()-0.5)*w.spread;dir.z+=(Math.random()-0.5)*w.spread;
   dir.normalize();
+  if(sendState)sendState({o:{x:origin.x,y:origin.y,z:origin.z},d:{x:dir.x,y:dir.y,z:dir.z}});
   const ray=new THREE.Raycaster();ray.set(origin,dir);
+  // Онлайн игроки
+  for(const pid in remotePlayers){const p=remotePlayers[pid];
+    if(!p.alive||(gameMode!=='ffa'&&gameMode!=='bots5'&&p.team===player.team))continue;
+    const hits=ray.intersectObjects(p.model.children,true);
+    if(hits.length&&hits[0].distance<150){const isHead=hits[0].object===p.model.userData.head;
+      let dmg=w.oneshot?100:w.damage*(isHead?2.5:1);
+      createHitEffect(hits[0].point,isHead?0xffff00:0xff0000);showHitmarker();
+      p.health-=dmg;
+      if(getHit)sendState&&sendState; // noop guard
+      try{getHit&&(0)}catch(e){}
+      // шлём hit конкретному пиру
+      room.getAction('hit').send(pid,{t:pid,d:dmg,w:player.currentWeapon});
+      if(p.health<=0){p.alive=false;p.model.visible=false;
+        room.getAction('kill').send(pid,{v:'YOU',vt:p.team,kt:player.team,w:player.currentWeapon,h:isHead});
+        player.kills++;player.score+=isHead?200:100;updateHUD();
+        addKillFeedEntry({name:'YOU',team:player.team},{name:'PLAYER',team:p.team},player.currentWeapon);
+        setTimeout(()=>{if(gameActive){p.alive=true;p.health=100;p.model.visible=true;updatePlayersList()}},5000)}
+      updatePlayersList();return}}
+  // Боты
   for(const bot of bots){
     if(bot.userData.alive===false||bot.userData.team===player.team)continue;
     const hits=ray.intersectObjects(bot.children,true);
@@ -576,14 +728,18 @@ function shoot(){
       let dmg=w.oneshot?100:w.damage*(isHead?2.5:1);
       createHitEffect(hits[0].point,isHead?0xffff00:0xff0000);showHitmarker();
       bot.userData.health-=dmg;
-      if(bot.userData.health<=0){bot.userData.alive=false;bot.userData.deaths=(bot.userData.deaths||0)+1;
+      if(bot.userData.health<=0){bot.userData.alive=false;bot.visible=false;
         player.kills++;player.score+=isHead?200:100;
         addKillFeedEntry({name:'YOU',team:player.team},{name:'BOT',team:bot.userData.team},player.currentWeapon);
-        setTimeout(()=>{if(gameActive){scene.remove(bot);const idx=bots.indexOf(bot);if(idx>=0)bots.splice(idx,1);spawnBot()}},5000)}
-      return}}
+        setTimeout(()=>{if(gameActive){scene.remove(bot);const idx=bots.indexOf(bot);if(idx>=0)bots.splice(idx,1);spawnBot();updatePlayersList()}},5000)}
+      updatePlayersList();return}}
   const wh=ray.intersectObjects(obstacles);
   if(wh.length&&wh[0].distance<150)createHitEffect(wh[0].point,0xd4a574);
 }
+function onPlayerShot(pid,o,d){const p=remotePlayers[pid];if(!p||!p.model)return;
+  const s=new THREE.Vector3(o.x,o.y,o.z);const e=s.clone().add(new THREE.Vector3(d.x,d.y,d.z).multiplyScalar(60));
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([s,e]),new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:0.5}));
+  scene.add(l);setTimeout(()=>scene.remove(l),80)}
 function showHitmarker(){const h=document.getElementById('hitmarkerCanvas');h.classList.remove('show');void h.offsetWidth;h.classList.add('show')}
 function showDamage(){const d=document.getElementById('damage');d.style.opacity='1';setTimeout(()=>d.style.opacity='0',200)}
 function createHitEffect(pos,c){for(let i=0;i<8;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(0.05,4,4),new THREE.MeshBasicMaterial({color:c}));
@@ -608,11 +764,10 @@ function updateScoreboard(){const sb=document.getElementById('scoreboard');
   const m=Math.floor(roundState.timeLeft/60),s=Math.floor(roundState.timeLeft%60);
   document.getElementById('roundTimer').textContent=m+':'+s.toString().padStart(2,'0')}
 function updateBombStatus(){const el=document.getElementById('bombStatus');
-  if(bomb.planted){el.textContent='BOMB '+Math.max(0,Math.floor(bomb.timer))+'s';el.style.color='#f00'}
-  else if(player.hasBomb){el.textContent='BOMB CARRIED';el.style.color='#ff0'}else el.textContent=''}
+  if(bomb.planted){el.textContent='BOMB '+Math.max(0,Math.floor(bomb.timer))+'s';el.style.color='#f00'}else el.textContent=''}
 
 function die(killerTeam,weaponName){player.alive=false;player.deaths++;
-  addKillFeedEntry({name:'BOT',team:killerTeam},{name:'YOU',team:player.team},weaponName);
+  addKillFeedEntry({name:'PLAYER',team:killerTeam},{name:'YOU',team:player.team},weaponName);
   if(gameMode!=='bots5')setTimeout(respawn,3000)}
 function respawn(){player.health=100;player.alive=true;
   camera.position.set((Math.random()-0.5)*40,1.7,(Math.random()-0.5)*40);
@@ -655,11 +810,9 @@ function startNewRound(){roundState.active=false;roundState.inFreeze=true;
   player.health=100;player.alive=true;player.money+=300;
   camera.position.set(player.team==='T'?-60:60,1.7,player.team==='T'?-60:60);
   for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
-  player.hasBomb=player.team==='T';
   bots.forEach(b=>scene.remove(b));bots=[];
-  const botCount=gameMode==='bots5'?10:gameMode==='bots1'?1:0;
-  for(let i=0;i<botCount;i++)spawnBot();
-  bomb={planted:false,position:null,timer:0,planter:null};
+  for(let i=0;i<10;i++)spawnBot();
+  bomb={planted:false,position:null,timer:0};
   updateHUD();updatePlayersList();updateBombStatus()}
 
 function updatePlayer(delta){if(!player.alive||roundState.inFreeze)return;
@@ -681,11 +834,33 @@ function updatePlayer(delta){if(!player.alive||roundState.inFreeze)return;
   if(dir.length()>0&&canJump){const bs=moveState.run?12:8,ba=moveState.run?0.03:0.02;
     weapon.position.y=-0.3+Math.sin(clock.elapsedTime*bs)*ba;weapon.position.x=0.3+Math.cos(clock.elapsedTime*bs*0.5)*ba*0.5}
   if(mouseDown&&WEAPONS[player.currentWeapon]?.auto)shoot()}
+function updateRemote(delta){
+  for(const pid in remotePlayers){const p=remotePlayers[pid];
+    const t=p.targetPos;
+    p.model.position.x+=(t.x-p.model.position.x)*Math.min(1,delta*10);
+    p.model.position.z+=(t.z-p.model.position.z)*Math.min(1,delta*10);
+    let diff=p.targetRot-p.model.rotation.y;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
+    p.model.rotation.y+=diff*Math.min(1,delta*10);
+    const sp=p.model.position.clone();sp.y+=2.5;sp.project(camera);
+    p.nameTag.style.left=(sp.x*0.5+0.5)*innerWidth+'px';
+    p.nameTag.style.top=(-sp.y*0.5+0.5)*innerHeight+'px';
+    p.nameTag.style.display=sp.z<1?'block':'none'}}
 function updateParticles(delta){for(let i=particles.length-1;i>=0;i--){const p=particles[i];
   p.position.add(p.userData.velocity.clone().multiplyScalar(delta));p.userData.velocity.y-=10*delta;p.userData.life-=delta;
   if(p.userData.life<=0){scene.remove(p);particles.splice(i,1)}}}
 
-function startGame(){
+let lastNet=0;
+function sendNet(){
+  const now=Date.now();if(now-lastNet<50||!player.alive)return;lastNet=now;
+  if(sendState)sendState({x:camera.position.x,y:camera.position.y,z:camera.position.z,rotY:euler.y,hp:player.health,al:player.alive});
+}
+// приём state от других
+function onState(data,pid){
+  const p=remotePlayers[pid];if(!p)return;
+  if(data.x!==undefined){p.targetPos={x:data.x,y:data.y,z:data.z};p.targetRot=data.rotY;p.health=data.hp;p.alive=data.al;p.model.visible=data.al}
+}
+
+function launch(){
   document.getElementById('menu').style.display='none';
   document.getElementById('hud').style.display='block';
   document.body.requestPointerLock();
@@ -696,10 +871,7 @@ function startGame(){
   player.inventory=['SIDEARM'];
   player.currentWeapon='SIDEARM';
   player.money=800;
-  player.team='CT';
-  const botCount=gameMode==='bots5'?10:gameMode==='bots1'?1:0;
-  for(let i=0;i<botCount;i++)spawnBot();
-  if(gameMode==='bots5')startNewRound();
+  if(gameMode==='bots5'){startNewRound()}
   updateHUD();
   animate();
 }
@@ -709,13 +881,19 @@ function animate(){
   if(!gameActive)return;
   const delta=Math.min(clock.getDelta(),0.1);
   updatePlayer(delta);
-  updateBots(delta);
+  updateRemote(delta);
+  if(gameMode==='bots5')updateBots(delta);
   updateParticles(delta);
   updateRoundState(delta);
+  sendNet();
   renderer.render(scene,camera);
 }
 
-ELO.updateUI();
+// подписка на state
+if(room){
+  const [ss,gs]=room.makeAction('state');sendState=ss;
+  gs((data,pid)=>onState(data,pid));
+}
 </script>
 </body>
 </html>
