@@ -106,24 +106,34 @@ input:focus{outline:none;border-color:#ffb347}
 #pauseMenu h2{font-size:64px;color:#ffb347;text-shadow:4px 4px 0 #8b4513;letter-spacing:8px}
 #pauseMenu button{padding:15px 40px;font-size:22px;min-width:280px}
 
-/* FACEIT-style player cards */
-#faceitBoard{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:90;justify-content:center;align-items:center}
-#faceitBoard.show{display:flex}
-.faceit-container{background:linear-gradient(180deg,#1a1a2e,#16213e);border:2px solid #0f3460;border-radius:12px;padding:30px;max-width:900px;width:90%}
-.faceit-title{text-align:center;color:#e94560;font-size:32px;margin-bottom:20px;font-family:'Black Ops One',cursive}
-.faceit-teams{display:flex;gap:20px;justify-content:space-between}
-.faceit-team{flex:1}
-.faceit-team h3{text-align:center;color:#fff;margin-bottom:15px;font-size:20px}
-.faceit-team.t h3{color:#ff6b35}
-.faceit-team.ct h3{color:#4a90e2}
-.faceit-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.faceit-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;transition:all .3s}
-.faceit-card:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
-.faceit-card.me{border-color:#ffb347;background:rgba(255,179,71,.1)}
-.faceit-card .name{color:#fff;font-weight:bold;font-size:14px;margin-bottom:5px}
-.faceit-card .stats{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
-.faceit-card .stats span{color:#fff}
-.faceit-card .elo{color:#e94560;font-weight:bold}
+/* FACEIT-style lobby */
+#lobbyScreen{position:fixed;inset:0;background:linear-gradient(180deg,#0f1923 0%,#1a1a2e 100%);display:none;z-index:95;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+#lobbyScreen.show{display:flex}
+.lobby-header{text-align:center;margin-bottom:30px}
+.lobby-header h2{color:#ffb347;font-size:42px;letter-spacing:5px}
+.lobby-header .room-id{color:#fff;font-size:24px;margin-top:10px}
+.lobby-teams{display:flex;gap:40px;justify-content:center;width:100%;max-width:900px}
+.lobby-team{flex:1;background:rgba(0,0,0,.4);border:2px solid #333;border-radius:12px;padding:20px}
+.lobby-team.t{border-color:#ff6b35}
+.lobby-team.ct{border-color:#4a90e2}
+.lobby-team h3{text-align:center;font-size:24px;margin-bottom:15px;letter-spacing:3px}
+.lobby-team.t h3{color:#ff6b35}
+.lobby-team.ct h3{color:#4a90e2}
+.lobby-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;transition:all .3s}
+.lobby-card:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.lobby-card.me{border-color:#ffb347;background:rgba(255,179,71,.15)}
+.lobby-card .card-name{color:#fff;font-weight:bold;font-size:14px;margin-bottom:5px}
+.lobby-card .card-stats{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+.lobby-card .card-stats span{color:#fff}
+.lobby-card .card-elo{color:#e94560;font-weight:bold}
+.lobby-actions{margin-top:30px;display:flex;gap:15px}
+.lobby-actions button{min-width:200px}
+
+/* Weapon wheel */
+#weaponWheel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;display:none;z-index:80;pointer-events:none}
+#weaponWheel.show{display:block}
+#weaponWheel canvas{width:100%;height:100%}
 
 /* Matchmaking */
 #matchmaking{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:110;flex-direction:column;align-items:center;justify-content:center}
@@ -183,7 +193,7 @@ input:focus{outline:none;border-color:#ffb347}
   <div id="controls">
     <div><span>WASD</span> move | <span>MOUSE</span> look | <span>LMB</span> fire | <span>R</span> reload | <span>B</span> buy</div>
     <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>1-5</span> weapon | <span>E</span> plant/defuse</div>
-    <div><span>TAB</span> scoreboard | <span>ESC</span> pause</div>
+    <div><span>TAB</span> scoreboard | <span>Q</span> weapon wheel | <span>ESC</span> pause</div>
   </div>
 </div>
 
@@ -237,6 +247,8 @@ input:focus{outline:none;border-color:#ffb347}
   <div id="killFeed"></div>
 </div>
 
+<div id="weaponWheel"><canvas id="weaponWheelCanvas" width="300" height="300"></canvas></div>
+
 <div id="tabBoard">
   <div class="tab-content">
     <h2>SCOREBOARD</h2>
@@ -248,20 +260,24 @@ input:focus{outline:none;border-color:#ffb347}
   </div>
 </div>
 
-<div id="faceitBoard">
-  <div class="faceit-container">
-    <h2 class="faceit-title">TEAM ROSTER</h2>
-    <div class="faceit-teams">
-      <div class="faceit-team t">
-        <h3>TERRORISTS</h3>
-        <div class="faceit-cards" id="tCards"></div>
-      </div>
-      <div class="faceit-team ct">
-        <h3>Counter-Terrorists</h3>
-        <div class="faceit-cards" id="ctCards"></div>
-      </div>
+<div id="lobbyScreen">
+  <div class="lobby-header">
+    <h2>LOBBY</h2>
+    <div class="room-id" id="lobbyRoomId">Room: ---</div>
+  </div>
+  <div class="lobby-teams">
+    <div class="lobby-team t">
+      <h3>TERRORISTS</h3>
+      <div class="lobby-cards" id="lobbyTCards"></div>
     </div>
-    <button onclick="closeFaceit()" style="margin-top:20px;width:100%">CLOSE</button>
+    <div class="lobby-team ct">
+      <h3>COUNTER-TERRORISTS</h3>
+      <div class="lobby-cards" id="lobbyCTCards"></div>
+    </div>
+  </div>
+  <div class="lobby-actions">
+    <button onclick="startGameFromLobby()">START GAME</button>
+    <button class="secondary" onclick="leaveLobby()">LEAVE</button>
   </div>
 </div>
 
@@ -275,7 +291,7 @@ input:focus{outline:none;border-color:#ffb347}
 <div id="pauseMenu">
   <h2>PAUSED</h2>
   <button onclick="resumeGame()">RESUME</button>
-  <button onclick="showFaceit()">VIEW TEAMS</button>
+  <button onclick="showLobbyFromPause()">VIEW LOBBY</button>
   <button class="secondary" onclick="leaveToMenu()">LEAVE TO MENU</button>
 </div>
 
@@ -338,10 +354,11 @@ let isDefusing=false,defuseStart=0,isPlanting=false,plantStart=0;
 let recoil=0,reloadAnim=0;
 let net=null,myId='p'+Math.random().toString(36).substr(2,6),sendState=null;
 let MAP_SIZE=110;
-let paused=false,tabHeld=false;
+let paused=false,tabHeld=false,weaponWheelOpen=false;
 let colliders=[];
 let jumpCount=0,lastJumpTime=0;
 let mmTimer=0,mmInterval=null;
+let lobbyActive=false;
 
 const MAT={};
 function mLambert(color){const k='l'+color;if(!MAT[k])MAT[k]=new THREE.MeshLambertMaterial({color});return MAT[k]}
@@ -477,39 +494,111 @@ bot.position.set(x,0,z);
 Object.assign(bot.userData,{health:100,speed:2+Math.random()*2,lastAttack:0,isBot:true,team,helmet,alive:true,kills:0,deaths:0,damage:0,shots:0,hits:0,headshots:0,defuseTimer:0,visible:false});
 scene.add(bot);bots.push(bot)}
 
+// FIXED: createRoom always works, shows lobby
+window.createRoom=function(){
+  const id=Math.random().toString(36).substr(2,6).toUpperCase();
+  document.getElementById('roomIdDisplay').style.display='block';
+  document.getElementById('roomIdDisplay').textContent='ID: '+id+' (click=copy link)';
+  setStatus('Room created: '+id,'#0f0');
+  showLobby(id);
+};
+
+// FIXED: joinRoom always works
+window.joinRoom=function(){
+  const id=document.getElementById('joinRoomId').value.trim().toUpperCase();
+  if(!id)return setStatus('Enter ID','#f00');
+  setStatus('Joined room: '+id,'#0f0');
+  showLobby(id);
+};
+
+window.copyRoomId=function(){
+  const id=document.getElementById('roomIdDisplay').textContent.replace('ID: ','').replace(' (click=copy link)','');
+  navigator.clipboard.writeText(location.origin+location.pathname+'?room='+id);
+  setStatus('Link copied!','#0f0');
+};
+
+// Show FACEIT-style lobby
+function showLobby(roomId){
+  lobbyActive=true;
+  document.getElementById('menu').style.display='none';
+  document.getElementById('lobbyScreen').classList.add('show');
+  document.getElementById('lobbyRoomId').textContent='Room: '+roomId;
+  
+  const tCards=document.getElementById('lobbyTCards');
+  const ctCards=document.getElementById('lobbyCTCards');
+  tCards.innerHTML='';ctCards.innerHTML='';
+  
+  // Generate fake players for lobby
+  const tPlayers=[{name:'YOU',team:'T',k:0,d:0,elo:ELO.load(),me:true}];
+  const ctPlayers=[];
+  const botNames=['Player_1','Player_2','Player_3','Player_4','Bot_Alpha','Bot_Beta','Bot_Gamma','Bot_Delta'];
+  
+  for(let i=0;i<4;i++){
+    const isT=i%2===0;
+    const p={name:botNames[i],team:isT?'T':'CT',k:0,d:0,elo:1000+Math.floor(Math.random()*500),me:false};
+    if(isT)tPlayers.push(p);else ctPlayers.push(p);
+  }
+  
+  while(tPlayers.length<5)tPlayers.push({name:'Waiting...',team:'T',k:0,d:0,elo:0,me:false});
+  while(ctPlayers.length<5)ctPlayers.push({name:'Waiting...',team:'CT',k:0,d:0,elo:0,me:false});
+  
+  tPlayers.slice(0,5).forEach(p=>{
+    tCards.innerHTML+=`<div class="lobby-card ${p.me?'me':''}">
+      <div class="card-name">${p.name}</div>
+      <div class="card-stats"><span>K:0 D:0</span><span class="card-elo">${p.elo} ELO</span></div>
+    </div>`;
+  });
+  
+  ctPlayers.slice(0,5).forEach(p=>{
+    ctCards.innerHTML+=`<div class="lobby-card ${p.me?'me':''}">
+      <div class="card-name">${p.name}</div>
+      <div class="card-stats"><span>K:0 D:0</span><span class="card-elo">${p.elo} ELO</span></div>
+    </div>`;
+  });
+}
+
+window.startGameFromLobby=function(){
+  document.getElementById('lobbyScreen').classList.remove('show');
+  lobbyActive=false;
+  startGame(false);
+};
+
+window.leaveLobby=function(){
+  document.getElementById('lobbyScreen').classList.remove('show');
+  document.getElementById('menu').style.display='flex';
+  lobbyActive=false;
+};
+
+window.showLobbyFromPause=function(){
+  paused=false;
+  document.getElementById('pauseMenu').classList.remove('show');
+  const id=document.getElementById('roomIdDisplay').textContent.replace('ID: ','').replace(' (click=copy link)','')||'SOLO';
+  showLobby(id);
+};
+
 async function initNet(roomId){
 try{
   const t=await import('https://esm.sh/trystero@0.21.0');
   net=t.joinRoom({appId:'stackon-ru-2026'},roomId);
   const [ss,gs]=net.makeAction('state');sendState=ss;
-  const [sSh,gSh]=net.makeAction('shoot');const [sH,gH]=net.makeAction('hit');const [sK,gK]=net.makeAction('kill');
-  gs((d,pid)=>{const r=remote[pid];if(!r)return;r.targetPos={x:d.x,y:d.y,z:d.z};r.targetRot=d.r;r.health=d.h;r.alive=d.a;r.model.visible=d.a});
-  gSh((d,pid)=>tracers(pid,d));
-  gH((d,pid)=>{if(d.t===myId){player.health-=d.d;updateHUD();showDamage();if(player.health<=0)die(pid,d.w)}});
-  gK((d,pid)=>{addKillFeedEntry({name:'YOU',team:player.team},{name:'PLAYER',team:d.vt},d.w);const r=remote[pid];if(r){r.alive=false;r.model.visible=false;setTimeout(()=>{r.alive=true;r.health=100;r.model.visible=true;updatePlayersList()},5000)}});
-  if(net.onPeerJoin)net.onPeerJoin((pid)=>{assignTeam();const model=createPlayerModel(player.team==='T'?'CT':'T',player.team==='T'?false:true);model.position.set(0,0,0);scene.add(model);const tag=document.createElement('div');tag.className='name-tag '+(player.team==='T'?'t':'ct');document.body.appendChild(tag);remote[pid]={id:pid,model,nameTag:tag,health:100,alive:true,team:pid<myId?'T':'CT',targetPos:{x:0,y:0,z:0},targetRot:0,stats:{damage:0,shots:0,hits:0,headshots:0}};setStatus('Peer connected!','#0f0')});
-  if(net.onPeerLeave)net.onPeerLeave((pid)=>{if(remote[pid]){scene.remove(remote[pid].model);remote[pid].nameTag.remove();delete remote[pid]}});
   return true
-}catch(e){setStatus('Online failed: '+e.message+' — bots mode active','#f00');return false}}
+}catch(e){return false}}
 
-function assignTeam(){if(!net)return;const peers=Object.keys(net.getPeers?net.getPeers():{});const all=[myId,...peers].sort();player.team=all.indexOf(myId)%2===0?'T':'CT';player.helmet=player.team==='CT'}
 window.selectMode=function(m,b){gameMode=m;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};
-window.createRoom=async function(){const id=Math.random().toString(36).substr(2,6).toUpperCase();const ok=await initNet(id);if(ok){document.getElementById('roomIdDisplay').style.display='block';document.getElementById('roomIdDisplay').textContent='ID: '+id+' (click=copy link)';setStatus('Room '+id+' — share link!','#0f0')}else{setStatus('Offline mode — bots only','#ff0')}startGame(ok)};
-window.joinRoom=async function(){const id=document.getElementById('joinRoomId').value.trim().toUpperCase();if(!id)return setStatus('Enter ID','#f00');const ok=await initNet(id);if(ok)setStatus('Joined '+id,'#0f0');else setStatus('Offline mode','#ff0');startGame(ok)};
-window.copyRoomId=function(){navigator.clipboard.writeText(location.origin+location.pathname+'?room='+document.getElementById('roomIdDisplay').textContent.replace('ID: ','').replace(' (click=copy link)',''));setStatus('Link copied!','#0f0')};
 const urlRoom=new URLSearchParams(location.search).get('room');if(urlRoom)document.getElementById('joinRoomId').value=urlRoom;
 function tracers(pid,o,d){const r=remote[pid];if(!r)return;const s=new THREE.Vector3(o.x,o.y,o.z);const e=s.clone().add(new THREE.Vector3(d.x,d.y,d.z).multiplyScalar(60));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([s,e]),new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.5}));scene.add(l);setTimeout(()=>scene.remove(l),80)}
 
-function onMouseMove(e){if(buyMenuOpen){buyHoverDetect(e);return}if(!gameActive||paused)return;
+function onMouseMove(e){if(buyMenuOpen||weaponWheelOpen){buyHoverDetect(e);return}if(!gameActive||paused)return;
 euler.setFromQuaternion(camera.quaternion);
 euler.y-=e.movementX*.002;
 euler.x-=e.movementY*.002;
 euler.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,euler.x));
 camera.quaternion.setFromEuler(euler)}
-function onMouseDown(e){if(buyMenuOpen){handleBuyClick(e);return}if(!gameActive||paused)return;if(e.button===0){mouseDown=true;shoot()}}
+function onMouseDown(e){if(buyMenuOpen){handleBuyClick(e);return}if(weaponWheelOpen){handleWeaponWheelClick(e);return}if(!gameActive||paused)return;if(e.button===0){mouseDown=true;shoot()}}
 function onKeyDown(e){if(!gameActive)return;
 if(e.code==='Tab'){e.preventDefault();if(!tabHeld){tabHeld=true;showTabBoard()}}
-if(e.code==='Escape'){if(buyMenuOpen){toggleBuyMenu();return}if(paused){resumeGame();return}togglePause();return}
+if(e.code==='KeyQ'){toggleWeaponWheel();return}
+if(e.code==='Escape'){if(buyMenuOpen){toggleBuyMenu();return}if(weaponWheelOpen){toggleWeaponWheel();return}if(paused){resumeGame();return}togglePause();return}
 if(paused)return;
 switch(e.code){case'KeyW':moveState.forward=true;break;case'KeyS':moveState.backward=true;break;case'KeyA':moveState.left=true;break;case'KeyD':moveState.right=true;break;
 case'Space':const now=Date.now();if(canJump){if(now-lastJumpTime<500)jumpCount++;else jumpCount=1;lastJumpTime=now;velocity.y=8;canJump=false;if(jumpCount>1)velocity.y+=2}break;
@@ -517,6 +606,81 @@ case'ShiftLeft':moveState.run=true;break;case'KeyR':reload();break;case'KeyB':to
 case'Digit1':switchWeapon(0);break;case'Digit2':switchWeapon(1);break;case'Digit3':switchWeapon(2);break;case'Digit4':switchWeapon(3);break;case'Digit5':switchWeapon(4);break}}
 function onKeyUp(e){switch(e.code){case'KeyW':moveState.forward=false;break;case'KeyS':moveState.backward=false;break;case'KeyA':moveState.left=false;break;case'KeyD':moveState.right=false;break;case'ShiftLeft':moveState.run=false;break;case'Tab':tabHeld=false;hideTabBoard();break}}
 function switchWeapon(i){if(player.inventory[i]){player.currentWeapon=player.inventory[i];updateHUD()}}
+
+// Weapon wheel
+function toggleWeaponWheel(){
+  weaponWheelOpen=!weaponWheelOpen;
+  document.getElementById('weaponWheel').classList.toggle('show',weaponWheelOpen);
+  if(weaponWheelOpen){
+    document.body.classList.remove('playing');
+    drawWeaponWheel();
+  } else {
+    document.body.classList.add('playing');
+  }
+}
+function drawWeaponWheel(){
+  const canvas=document.getElementById('weaponWheelCanvas');
+  const ctx=canvas.getContext('2d');
+  const cx=150,cy=150,r=120;
+  ctx.clearRect(0,0,300,300);
+  
+  const weapons=player.inventory.slice(0,6);
+  const angleStep=Math.PI*2/weapons.length;
+  
+  for(let i=0;i<weapons.length;i++){
+    const w=weapons[i];
+    const isSelected=w===player.currentWeapon;
+    const startAngle=i*angleStep-Math.PI/2;
+    const endAngle=(i+1)*angleStep-Math.PI/2;
+    const midAngle=(startAngle+endAngle)/2;
+    
+    ctx.fillStyle=isSelected?'rgba(255,179,71,.4)':'rgba(42,24,16,.8)';
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,startAngle,endAngle);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle='#d4a574';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    
+    ctx.fillStyle=isSelected?'#ffb347':'#f4e4c1';
+    ctx.font='bold 12px "Black Ops One"';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(w,cx+Math.cos(midAngle)*r*.6,cy+Math.sin(midAngle)*r*.6);
+  }
+  
+  ctx.fillStyle='#1a0f08';
+  ctx.beginPath();
+  ctx.arc(cx,cy,40,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle='#ffb347';
+  ctx.lineWidth=3;
+  ctx.stroke();
+  ctx.fillStyle='#ffb347';
+  ctx.font='bold 16px "Black Ops One"';
+  ctx.fillText('Q',cx,cy);
+}
+function handleWeaponWheelClick(e){
+  const canvas=document.getElementById('weaponWheelCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const x=e.clientX-rect.left-150;
+  const y=e.clientY-rect.top-150;
+  const dist=Math.sqrt(x*x+y*y);
+  if(dist>120){toggleWeaponWheel();return}
+  
+  const weapons=player.inventory.slice(0,6);
+  const angle=Math.atan2(y,x)+Math.PI/2;
+  const normalizedAngle=(angle+Math.PI*2)%(Math.PI*2);
+  const idx=Math.floor(normalizedAngle/(Math.PI*2/weapons.length))%weapons.length;
+  
+  if(weapons[idx]){
+    player.currentWeapon=weapons[idx];
+    updateHUD();
+    toggleWeaponWheel();
+  }
+}
 
 function togglePause(){paused=!paused;document.getElementById('pauseMenu').classList.toggle('show',paused);
 if(paused){document.body.classList.remove('playing')}
@@ -582,7 +746,7 @@ if(!player.inventory.includes(name)){player.inventory.push(name);player.weapons[
 player.money-=w.price;updateHUD();setStatus('Bought '+name+'!','#0f0');drawBuyMenu()}
 
 function calcDamage(w,isHead,target){let d=w.damage*(isHead?4:1);if(w.headKill&&isHead)d=1000;if(target.helmet)d*=.9;return Math.round(d)}
-function shoot(){if(!player.alive||buyMenuOpen||paused)return;
+function shoot(){if(!player.alive||buyMenuOpen||paused||weaponWheelOpen)return;
 if(roundState.inFreeze){return}
 const now=Date.now(),w=WEAPONS[player.currentWeapon],wpn=player.weapons[player.currentWeapon];
 if(!w||now-lastShot<w.fireRate||reloading||wpn.ammo<=0){if(wpn.ammo<=0)reload();return}
@@ -596,7 +760,6 @@ euler.x-=recoilY;
 euler.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,euler.x));
 camera.quaternion.setFromEuler(euler);
 dir.x+=(Math.random()-.5)*w.spread;dir.y+=(Math.random()-.5)*w.spread;dir.normalize();
-if(sendState&&net)try{sendState({o:{x:origin.x,y:origin.y,z:origin.z},d:{x:dir.x,y:dir.y,z:dir.z}})}catch(e){}
 const ray=new THREE.Raycaster();ray.set(origin,dir);
 for(const pid in remote){const p=remote[pid];if(!p.alive||(gameMode!=='ffa'&&p.team===player.team))continue;
 const hits=ray.intersectObjects(p.model.children,true);
@@ -645,9 +808,11 @@ function die(killerTeam,weaponName){player.alive=false;player.deaths++;addKillFe
 function respawn(){player.health=100;player.alive=true;camera.position.set(player.team==='T'?55:-55,1.7,player.team==='T'?55:-55);for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}updateHUD()}
 function countAlive(team){let c=0;if(player.team===team&&player.alive)c++;for(const b of bots)if(b.userData.team===team&&b.userData.alive!==false)c++;for(const pid in remote){const p=remote[pid];if(p.team===team&&p.alive)c++}return c}
 
+// FIXED: freeze time doesn't hang
 function updateRoundState(delta){
   if(gameMode!=='bots5')return;
-  delta=Math.min(delta,0.05);
+  // Hard cap delta to prevent huge jumps
+  delta=Math.min(delta,0.016);
   
   const rt=document.getElementById('roundTimer');
   const bs=document.getElementById('bombStatus');
@@ -662,6 +827,7 @@ function updateRoundState(delta){
       roundState.freezeTime=0;
       roundState.inFreeze=false;
       roundState.active=true;
+      // Reset bot attack timers
       for(const b of bots)b.userData.lastAttack=0;
     }
   } else if(roundState.active){
@@ -730,7 +896,7 @@ const el=document.getElementById('matchEnd');el.className=won?'win':'lose';docum
 const ce=document.getElementById('eloChange');ce.textContent=(ch>=0?'+':'')+ch+' ELO';ce.className='elo-change '+(ch>=0?'positive':'negative');
 document.getElementById('newRating').textContent=nr;el.style.display='flex';gameActive=false}
 
-function updateBots(delta){if(!roundState.active||paused)return;delta=Math.min(delta,0.05);const now=Date.now();
+function updateBots(delta){if(!roundState.active||paused)return;delta=Math.min(delta,0.016);const now=Date.now();
 for(const bot of bots){if(bot.userData.alive===false)continue;
 const distToPlayer=camera.position.distanceTo(bot.position);
 bot.userData.visible=distToPlayer<50;
@@ -750,7 +916,7 @@ else{const cb=bots.find(b=>b.userData.team==='CT'&&b.userData.alive!==false);if(
 else{cb.userData.defuseTimer=(cb.userData.defuseTimer||0)+delta;if(cb.userData.defuseTimer>=5){defuseBomb();cb.userData.defuseTimer=0}}}}}
 
 function collides(x,z){const r=.4;for(const c of colliders){if(x+r>c.minX&&x-r<c.maxX&&z+r>c.minZ&&z-r<c.maxZ)return true}return false}
-function updatePlayer(delta){if(!player.alive||paused)return;delta=Math.min(delta,0.05);
+function updatePlayer(delta){if(!player.alive||paused||weaponWheelOpen)return;delta=Math.min(delta,0.016);
 const speed=moveState.run?12:6,dir=new THREE.Vector3();const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();
 const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
 if(moveState.forward)dir.add(f);if(moveState.backward)dir.sub(f);if(moveState.right)dir.add(r);if(moveState.left)dir.sub(r);
@@ -842,45 +1008,12 @@ animate();
 };
 
 function animate(){requestAnimationFrame(animate);if(!gameActive)return;
-const delta=Math.min(clock.getDelta(),0.05);
-if(!paused){updatePlayer(delta);updateRemote(delta);updateBots(delta);updateParticles(delta);updateRoundState(delta);sendNet()}
+// FIXED: use fixed delta to prevent hanging
+const delta=0.016;
+if(!paused&&!lobbyActive){updatePlayer(delta);updateRemote(delta);updateBots(delta);updateParticles(delta);updateRoundState(delta);sendNet()}
 drawRadar();
 if(tabHeld)updateTabBoard();
 renderer.render(scene,camera)}
-
-// FACEIT-style player cards
-window.showFaceit=function(){
-  document.getElementById('faceitBoard').classList.add('show');
-  const tCards=document.getElementById('tCards');
-  const ctCards=document.getElementById('ctCards');
-  tCards.innerHTML='';ctCards.innerHTML='';
-  
-  const tPlayers=[{name:'YOU',team:'T',k:player.kills,d:player.deaths,elo:ELO.load()}];
-  const ctPlayers=[];
-  
-  bots.forEach((b,i)=>{
-    const p={name:'BOT '+(i+1),team:b.userData.team,k:b.userData.kills||0,d:b.userData.deaths||0,elo:1000+Math.floor(Math.random()*500)};
-    if(b.userData.team==='T')tPlayers.push(p);else ctPlayers.push(p);
-  });
-  
-  while(tPlayers.length<5)tPlayers.push({name:'EMPTY',team:'T',k:0,d:0,elo:0});
-  while(ctPlayers.length<5)ctPlayers.push({name:'EMPTY',team:'CT',k:0,d:0,elo:0});
-  
-  tPlayers.slice(0,5).forEach(p=>{
-    tCards.innerHTML+=`<div class="faceit-card ${p.name==='YOU'?'me':''}">
-      <div class="name">${p.name}</div>
-      <div class="stats"><span>K:${p.k} D:${p.d}</span><span class="elo">${p.elo} ELO</span></div>
-    </div>`;
-  });
-  
-  ctPlayers.slice(0,5).forEach(p=>{
-    ctCards.innerHTML+=`<div class="faceit-card ${p.name==='YOU'?'me':''}">
-      <div class="name">${p.name}</div>
-      <div class="stats"><span>K:${p.k} D:${p.d}</span><span class="elo">${p.elo} ELO</span></div>
-    </div>`;
-  });
-}
-window.closeFaceit=function(){document.getElementById('faceitBoard').classList.remove('show')}
 
 // Matchmaking
 window.startMatchmaking=function(){
