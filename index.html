@@ -104,6 +104,9 @@ input:focus{outline:none;border-color:#ffb347}
 #pauseMenu.show{display:flex}
 #pauseMenu h2{font-size:64px;color:#ffb347;text-shadow:4px 4px 0 #8b4513;letter-spacing:8px}
 #pauseMenu button{padding:15px 40px;font-size:22px;min-width:280px}
+#freezeTimer{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Black Ops One',cursive;font-size:72px;color:#ffb347;text-shadow:4px 4px 0 #000;display:none;letter-spacing:5px}
+#freezeTimer.show{display:block;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 </style>
 </head>
 <body>
@@ -182,6 +185,7 @@ input:focus{outline:none;border-color:#ffb347}
   <div id="killFeed"></div>
   <div id="bombIndicator">BOMB PLANTED - 40s</div>
   <div id="defuseBar"><div id="defuseFill"></div></div>
+  <div id="freezeTimer">FREEZE TIME</div>
 </div>
 
 <div id="tabBoard">
@@ -230,20 +234,20 @@ updateUI(){const r=this.load();document.getElementById('ratingValue').textConten
 ELO.updateUI();
 
 const WEAPONS={
-SIDEARM:{damage:25,fireRate:150,magSize:20,reserve:120,spread:.02,reload:2200,auto:false,price:0,type:'pistol',desc:'CT sidearm'},
-DUALS:{damage:22,fireRate:120,magSize:30,reserve:120,spread:.03,reload:2800,auto:false,price:400,type:'pistol',desc:'Dual pistols'},
-REVOLVER:{damage:60,fireRate:800,magSize:8,reserve:32,spread:.01,reload:3000,auto:false,price:600,type:'pistol',desc:'High dmg revolver'},
-FIVESEVEN:{damage:28,fireRate:140,magSize:20,reserve:100,spread:.018,reload:2400,auto:false,price:500,type:'pistol',desc:'AP pistol'},
-TEC9:{damage:24,fireRate:100,magSize:32,reserve:120,spread:.025,reload:2300,auto:true,price:500,type:'pistol',desc:'Auto pistol'},
-RAPID:{damage:22,fireRate:70,magSize:35,reserve:105,spread:.02,reload:2200,auto:true,price:1250,type:'smg',desc:'Fast SMG'},
-VECTOR:{damage:20,fireRate:60,magSize:30,reserve:120,spread:.015,reload:2000,auto:true,price:1500,type:'smg',desc:'Ultra SMG'},
-AK:{damage:32,fireRate:100,magSize:30,reserve:90,spread:.025,reload:2500,auto:true,price:2700,type:'rifle',desc:'Assault rifle'},
-CARBINE:{damage:28,fireRate:90,magSize:30,reserve:90,spread:.018,reload:2800,auto:true,price:3100,type:'rifle',desc:'Precise rifle'},
-BULL:{damage:35,fireRate:110,magSize:20,reserve:80,spread:.02,reload:3000,auto:true,price:4000,type:'rifle',desc:'Bullpup'},
-MAGNUM:{damage:90,fireRate:1500,magSize:5,reserve:20,spread:.001,reload:3500,auto:false,price:4750,type:'sniper',headKill:true,desc:'One-shot HEAD only'},
-SCOUTER:{damage:75,fireRate:1200,magSize:10,reserve:40,spread:.005,reload:3000,auto:false,price:1700,type:'sniper',desc:'Light sniper'},
-VULCAN:{damage:18,fireRate:50,magSize:100,reserve:200,spread:.04,reload:5000,auto:true,price:5000,type:'heavy',desc:'Minigun'},
-HAMMER:{damage:80,fireRate:800,magSize:7,reserve:32,spread:.03,reload:3500,auto:false,price:2000,type:'heavy',desc:'Shotgun'}};
+SIDEARM:{damage:25,fireRate:150,magSize:20,reserve:120,spread:.02,reload:2200,auto:false,price:0,type:'pistol',recoil:{x:.02,y:.03},desc:'CT sidearm'},
+DUALS:{damage:22,fireRate:120,magSize:30,reserve:120,spread:.03,reload:2800,auto:false,price:400,type:'pistol',recoil:{x:.025,y:.035},desc:'Dual pistols'},
+REVOLVER:{damage:60,fireRate:800,magSize:8,reserve:32,spread:.01,reload:3000,auto:false,price:600,type:'pistol',recoil:{x:.05,y:.08},desc:'High dmg revolver'},
+FIVESEVEN:{damage:28,fireRate:140,magSize:20,reserve:100,spread:.018,reload:2400,auto:false,price:500,type:'pistol',recoil:{x:.02,y:.025},desc:'AP pistol'},
+TEC9:{damage:24,fireRate:100,magSize:32,reserve:120,spread:.025,reload:2300,auto:true,price:500,type:'pistol',recoil:{x:.03,y:.04},desc:'Auto pistol'},
+RAPID:{damage:22,fireRate:70,magSize:35,reserve:105,spread:.02,reload:2200,auto:true,price:1250,type:'smg',recoil:{x:.015,y:.02},desc:'Fast SMG'},
+VECTOR:{damage:20,fireRate:60,magSize:30,reserve:120,spread:.015,reload:2000,auto:true,price:1500,type:'smg',recoil:{x:.012,y:.018},desc:'Ultra SMG'},
+AK:{damage:32,fireRate:100,magSize:30,reserve:90,spread:.025,reload:2500,auto:true,price:2700,type:'rifle',recoil:{x:.02,y:.04},desc:'Assault rifle'},
+CARBINE:{damage:28,fireRate:90,magSize:30,reserve:90,spread:.018,reload:2800,auto:true,price:3100,type:'rifle',recoil:{x:.015,y:.03},desc:'Precise rifle'},
+BULL:{damage:35,fireRate:110,magSize:20,reserve:80,spread:.02,reload:3000,auto:true,price:4000,type:'rifle',recoil:{x:.025,y:.035},desc:'Bullpup'},
+MAGNUM:{damage:90,fireRate:1500,magSize:5,reserve:20,spread:.001,reload:3500,auto:false,price:4750,type:'sniper',headKill:true,recoil:{x:.08,y:.12},desc:'One-shot HEAD only'},
+SCOUTER:{damage:75,fireRate:1200,magSize:10,reserve:40,spread:.005,reload:3000,auto:false,price:1700,type:'sniper',recoil:{x:.04,y:.06},desc:'Light sniper'},
+VULCAN:{damage:18,fireRate:50,magSize:100,reserve:200,spread:.04,reload:5000,auto:true,price:5000,type:'heavy',recoil:{x:.01,y:.015},desc:'Minigun'},
+HAMMER:{damage:80,fireRate:800,magSize:7,reserve:32,spread:.03,reload:3500,auto:false,price:2000,type:'heavy',recoil:{x:.06,y:.09},desc:'Shotgun'}};
 const buyCategories=['PISTOLS','SMG','RIFLES','SNIPERS','HEAVY'];
 const buyCategoryItems={PISTOLS:['SIDEARM','DUALS','REVOLVER','FIVESEVEN','TEC9'],SMG:['RAPID','VECTOR'],RIFLES:['AK','CARBINE','BULL'],SNIPERS:['MAGNUM','SCOUTER'],HEAVY:['VULCAN','HAMMER']};
 
@@ -251,18 +255,19 @@ let gameMode='bots5',scene,camera,renderer,clock;
 let bots=[],remote={},obstacles=[],particles=[],decorations=[];
 let player={health:100,kills:0,deaths:0,score:0,alive:true,team:'CT',helmet:true,currentWeapon:'SIDEARM',weapons:{},money:800,inventory:['SIDEARM'],stats:{damage:0,shots:0,hits:0,headshots:0}};
 let bombSites={A:null,B:null},bomb={planted:false,position:null,timer:0};
-let roundState={active:false,timeLeft:105,freezeTime:5,inFreeze:false,scoreT:0,scoreCT:0,round:1,halfReached:false};
+let roundState={active:false,timeLeft:105,freezeTime:3,inFreeze:false,scoreT:0,scoreCT:0,round:1,halfReached:false};
 let moveState={forward:false,backward:false,left:false,right:false,run:false};
 let velocity=new THREE.Vector3(),canJump=true,lastShot=0,reloading=false,gameActive=false,mouseDown=false;
 let euler=new THREE.Euler(0,0,0,'YXZ'),weapon,muzzleFlash;
 let buyMenuOpen=false,buySelected=0,buyHover=-1;
 let isDefusing=false,defuseStart=0,isPlanting=false,plantStart=0;
-let recoil=0,reloadAnim=0;
+let recoil=0,reloadAnim=0,recoilPattern=[];
 let net=null,myId='p'+Math.random().toString(36).substr(2,6),sendState=null;
 let MAP_SIZE=100;
 let paused=false,tabHeld=false;
 let colliders=[];
 let jumpCount=0,lastJumpTime=0;
+let shotsFired=0;
 
 const MAT={};
 function mLambert(color){const k='l'+color;if(!MAT[k])MAT[k]=new THREE.MeshLambertMaterial({color});return MAT[k]}
@@ -295,12 +300,18 @@ document.addEventListener('mouseup',()=>mouseDown=false);
 document.addEventListener('keydown',onKeyDown);
 document.addEventListener('keyup',onKeyUp);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-renderer.domElement.requestPointerLock();
+// Авто pointer lock
+setTimeout(()=>{if(gameActive)renderer.domElement.requestPointerLock()},100);
 }
 
 function addBox(x,y,z,w,h,d,mat,cast=true){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);b.position.set(x,y,z);if(cast){b.castShadow=true;b.receiveShadow=true}scene.add(b);obstacles.push(b);colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});return b}
 function addDecor(x,y,z,w,h,d,mat){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;scene.add(b);decorations.push(b);return b}
 function addWall(x,y,z,w,h,d,mat,gap){if(gap){const hw=(w-4)/2;addBox(x-hw/2-2,y,z,hw,h,d,mat);addBox(x+hw/2+2,y,z,hw,h,d,mat)}else addBox(x,y,z,w,h,d,mat)}
+function addWindow(x,y,z,w,h){const frame=addDecor(x,y,z,w,h,.1,mLambert(0x333333));const glass=new THREE.Mesh(new THREE.PlaneGeometry(w-.2,h-.2),new THREE.MeshBasicMaterial({color:0x87ceeb,transparent:true,opacity:.3}));glass.position.set(x,y,z+.06);scene.add(glass)}
+function addDoor(x,y,z,w,h){addDecor(x,y,z,w,h,.15,mLambert(0x5a2d0c));addDecor(x,y-h/2+.1,z+.1,.1,.2,.3,mLambert(0x888888))}
+function addSign(x,y,z,text,color){const canvas=document.createElement('canvas');canvas.width=256;canvas.height=64;const ctx=canvas.getContext('2d');ctx.fillStyle=color;ctx.fillRect(0,0,256,64);ctx.fillStyle='#fff';ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillText(text,128,45);const tex=new THREE.CanvasTexture(canvas);const mat=new THREE.MeshBasicMaterial({map:tex});const sign=new THREE.Mesh(new THREE.PlaneGeometry(2,.5),mat);sign.position.set(x,y,z);scene.add(sign)}
+function addGraffiti(x,y,z,color){const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.fillStyle=color;for(let i=0;i<20;i++){ctx.beginPath();ctx.arc(Math.random()*128,Math.random()*128,Math.random()*20+5,0,Math.PI*2);ctx.fill()}const tex=new THREE.CanvasTexture(canvas);const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:.7});const g=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);g.position.set(x,y,z);scene.add(g)}
+function addPipe(x,y,z,h){const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,h,8),mLambert(0x666666));p.position.set(x,y+h/2,z);p.castShadow=true;scene.add(p)}
 function addCrate(x,y,z){addBox(x,y,z,1.5,1.5,1.5,mLambert(0x6b4423));addDecor(x,y+.05,z,1.55,.12,1.55,mLambert(0x444444))}
 function addBarrel(x,y,z){addBox(x,y,z,1,1.2,1,mLambert(0x555555))}
 function addCar(x,y,z,col){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,1,4.5),mStd(col,.5));b.position.y=.7;b.castShadow=true;g.add(b);const t=new THREE.Mesh(new THREE.BoxGeometry(2,.9,2.5),mStd(0x333333,.5));t.position.y=1.65;t.castShadow=true;g.add(t);g.position.set(x,y,z);g.rotation.y=Math.PI/4;scene.add(g);obstacles.push(b);colliders.push({minX:x-2,maxX:x+2,minZ:z-2,maxZ:z+2})}
@@ -308,24 +319,25 @@ function addLetter(letter,x,y,z,col){const mat=mStd(col,.5,0);mat.emissive=new T
 function createPalm(x,z){const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,5,6),mLambert(0x6b4423));tr.position.y=2.5;tr.castShadow=true;g.add(tr);const lm=mLambert(0x2d5016);for(let i=0;i<5;i++){const lf=new THREE.Mesh(new THREE.ConeGeometry(1.4,.9,4),lm);const a=i/5*Math.PI*2;lf.position.set(Math.cos(a)*.7,5,Math.sin(a)*.7);lf.rotation.z=Math.cos(a)*.6;lf.rotation.x=Math.sin(a)*.6;g.add(lf)}g.position.set(x,0,z);scene.add(g);obstacles.push(tr);colliders.push({minX:x-.4,maxX:x+.4,minZ:z-.4,maxZ:z+.4})}
 
 function buildDust2(){
-const sand=mLambert(0xd4a574),sandD=mLambert(0xb8895a),sandL=mLambert(0xe8c896),groundD=mLambert(0x8b7355),conc=mLambert(0x999999),woodD=mLambert(0x3a1d08),carpet=mLambert(0x8b2500),doorMat=mLambert(0x5a2d0c),railing=mLambert(0x666666);
+const sand=mLambert(0xd4a574),sandD=mLambert(0xb8895a),sandL=mLambert(0xe8c896),groundD=mLambert(0x8b7355),conc=mLambert(0x999999),woodD=mLambert(0x3a1d08),carpet=mLambert(0x8b2500),doorMat=mLambert(0x5a2d0c),railing=mLambert(0x666666),windowFrame=mLambert(0x444444);
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mLambert(0xc4a574));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);
 
-// Внешние стены
-[[0,-100,200,2],[0,100,200,2],[-100,0,2,200],[100,0,2,200]].forEach(([x,z,w,d])=>addBox(x,5,z,w,10,d,sandD));
+// Внешние стены с окнами
+[[0,-100,200,2],[0,100,200,2],[-100,0,2,200],[100,0,2,200]].forEach(([x,z,w,d])=>{addBox(x,5,z,w,10,d,sandD);for(let i=0;i<8;i++)addWindow(x+(i-4)*10,3,z+(w>d?0:5),2,1.5)});
 
-// T SPAWN (2 этажа)
+// T SPAWN (2 этажа с деталями)
 addBox(60,.05,60,20,.1,20,groundD,false);
-addBox(60,4,60,20,.2,20,conc); // 2 этаж пол
-addWall(70,2,60,5,4,20,sand);addWall(70,6,60,5,4,20,sand); // 2 этажа стен
+addBox(60,4,60,20,.2,20,conc);
+addWall(70,2,60,5,4,20,sand);addWall(70,6,60,5,4,20,sand);
 addWall(50,2,60,5,4,20,sand);addWall(50,6,60,5,4,20,sand);
-// Балкон
 addBox(72,4,60,2,.2,8,conc);
 addDecor(72,4.5,60,.1,1,8,railing);
-// Дверь
-addDecor(60,1.5,70,2,3,.2,doorMat);
-// Ковёр
+addDoor(60,1.5,70,2,3);
 addDecor(60,.06,60,8,.02,8,carpet);
+addWindow(60,6,70,3,1.5);
+addPipe(68,0,58,4);
+addSign(60,7,70,'T SPAWN','#8b4513');
+addGraffiti(50,2,65,'#ff6b35');
 
 // CT SPAWN (2 этажа)
 addBox(-60,.05,-60,20,.1,20,groundD,false);
@@ -334,47 +346,55 @@ addWall(-70,2,-60,5,4,20,sand);addWall(-70,6,-60,5,4,20,sand);
 addWall(-50,2,-60,5,4,20,sand);addWall(-50,6,-60,5,4,20,sand);
 addBox(-72,4,-60,2,.2,8,conc);
 addDecor(-72,4.5,-60,.1,1,8,railing);
-addDecor(-60,1.5,-70,2,3,.2,doorMat);
+addDoor(-60,1.5,-70,2,3);
 addDecor(-60,.06,-60,8,.02,8,carpet);
+addWindow(-60,6,-70,3,1.5);
+addPipe(-68,0,-58,4);
+addSign(-60,7,-70,'CT SPAWN','#4a90e2');
 
 // A LONG
 addWall(80,5,0,4,10,40,sand);addWall(40,5,0,4,10,40,sand);
 addBox(60,.05,0,38,.1,40,groundD,false);
 addCrate(55,1,10);addCrate(58,1,12);addCrate(55,2,10);
+addWindow(80,3,0,2,1.5);addWindow(80,3,-10,2,1.5);
+addGraffiti(40,3,5,'#ff0');
 
-// A SITE (2 этажа с платформой)
+// A SITE (2 этажа)
 addBox(60,.05,-60,25,.1,25,groundD,false);
 addWall(72,3,-60,25,6,3,sand);addWall(48,3,-60,25,6,3,sand);addWall(60,3,-72,12,6,3,sand,true);
-addBox(65,.75,-65,8,1.5,8,conc); // платформа
+addBox(65,.75,-65,8,1.5,8,conc);
 addCrate(63,2.5,-63);addCrate(67,2.5,-67);addCrate(65,3.5,-65);
 addCrate(55,1,-55);addCrate(55,2,-55);addBarrel(70,.75,-55);addBarrel(70,.75,-58);
 bombSites.A={position:new THREE.Vector3(60,0,-60),radius:8};
 const sa=new THREE.Mesh(new THREE.CircleGeometry(8,20),new THREE.MeshBasicMaterial({color:0xff6b35,transparent:true,opacity:.3}));sa.rotation.x=-Math.PI/2;sa.position.set(60,.02,-60);scene.add(sa);addLetter('A',60,2,-68,0xff6b35);
-// Балкон A
 addBox(72,4,-60,2,.2,10,conc);
 addDecor(72,4.5,-60,.1,1,10,railing);
+addWindow(72,2,-60,2,1.5);
+addSign(60,5,-72,'SITE A','#ff6b35');
 
-// A SHORT / CATWALK
+// A SHORT
 for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(4,.3+i*.3,2),conc);s.position.set(30,.15+i*.15,-30-i*2);s.castShadow=s.receiveShadow=true;scene.add(s);obstacles.push(s);colliders.push({minX:28,maxX:32,minZ:-32-i*2,maxZ:-28-i*2})}
 addWall(25,3,-25,15,6,3,sand);addWall(35,3,-25,15,6,3,sand);
+addGraffiti(25,2,-25,'#0f0');
 
 // MID (2 этажа)
 addBox(0,.05,0,30,.1,40,groundD,false);
-addBox(0,4,0,30,.2,40,conc); // 2 этаж
+addBox(0,4,0,30,.2,40,conc);
 addWall(-15,2,0,40,4,4,sand);addWall(-15,6,0,40,4,4,sand);
 addWall(15,2,0,40,4,4,sand);addWall(15,6,0,40,4,4,sand);
 addCrate(-5,1,5);addCrate(5,1,-5);
-// Арка
 addBox(-3,4,-10,1,8,1,sand);addBox(3,4,-10,1,8,1,sand);addBox(0,8,-10,7,1,1,sand);
-// Балкон Mid
 addBox(-17,4,0,2,.2,15,conc);
 addDecor(-17,4.5,0,.1,1,15,railing);
+addWindow(-15,6,0,2,1.5);addWindow(15,6,0,2,1.5);
+addSign(0,8,-10,'MID','#ffb347');
 
 // B TUNNELS
 const tr=new THREE.Mesh(new THREE.BoxGeometry(8,.5,30),conc);tr.position.set(-30,4,40);tr.castShadow=true;scene.add(tr);
 addWall(-34,2,40,2,4,30,sand);addWall(-34,6,40,2,4,30,sand);
 addWall(-26,2,40,2,4,30,sand);addWall(-26,6,40,2,4,30,sand);
 for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(6,.3,1),conc);s.position.set(-30,.15+i*.3,25+i);s.castShadow=s.receiveShadow=true;scene.add(s);obstacles.push(s);colliders.push({minX:-33,maxX:-27,minZ:24.5+i,maxZ:25.5+i})}
+addPipe(-32,0,30,4);
 
 // B SITE (2 этажа)
 addBox(-60,.05,60,25,.1,25,groundD,false);
@@ -387,15 +407,18 @@ addCrate(-63,2.5,63);addCrate(-67,2.5,67);addCrate(-65,3.5,65);
 addCar(-55,0,55,0x4a6b8a);addBarrel(-70,.75,55);
 bombSites.B={position:new THREE.Vector3(-60,0,60),radius:8};
 const sb=new THREE.Mesh(new THREE.CircleGeometry(8,20),new THREE.MeshBasicMaterial({color:0x4a90e2,transparent:true,opacity:.3}));sb.rotation.x=-Math.PI/2;sb.position.set(-60,.02,60);scene.add(sb);addLetter('B',-60,2,68,0x4a90e2);
-// Балкон B
 addBox(-72,4,60,2,.2,12,conc);
 addDecor(-72,4.5,60,.1,1,12,railing);
+addWindow(-72,2,60,2,1.5);
+addSign(-60,5,72,'SITE B','#4a90e2');
+addGraffiti(-48,2,65,'#f00');
 
 // Double Doors
-addDecor(-15,2,20,.3,4,2,doorMat);addDecor(-15,2,22,.3,4,2,doorMat);
+addDoor(-15,2,20,.3,4);addDoor(-15,2,22,.3,4);
 
 // Suicide
 addWall(-20,4,15,8,2,sand);addWall(-10,4,15,8,2,sand);
+addGraffiti(-20,2,15,'#ff0');
 
 // Пальмы
 for(let i=0;i<8;i++){let x,z;do{x=(Math.random()-.5)*180;z=(Math.random()-.5)*180}while(Math.sqrt(x*x+z*z)<20||(Math.abs(x-60)<15&&Math.abs(z+60)<15)||(Math.abs(x+60)<15&&Math.abs(z-60)<15));createPalm(x,z)}
@@ -410,21 +433,30 @@ for(let i=0;i<8;i++){const lamp=new THREE.Group();const pole=new THREE.Mesh(new 
 function buildWeaponView(){
 weapon=new THREE.Group();
 const gm=mStd(0x1a1a1a,.35,.7),wm=mStd(0x5a2d0c,.7),sm=mStd(0x333333,.4,.6),skin=mStd(0xd4a574,.8),cloth=mStd(0x2c5f8d,.8);
+// Receiver
 const rec=new THREE.Mesh(new THREE.BoxGeometry(.1,.14,.75),gm);weapon.add(rec);
+// Barrel
 const bar=new THREE.Mesh(new THREE.CylinderGeometry(.025,.028,.55,8),gm);bar.rotation.x=Math.PI/2;bar.position.set(0,.04,-.65);weapon.add(bar);
+// Muzzle brake
 const mz=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.12),sm);mz.position.set(0,.04,-.92);weapon.add(mz);
+// Magazine
 const mg1=new THREE.Mesh(new THREE.BoxGeometry(.07,.22,.1),gm);mg1.position.set(0,-.14,-.1);mg1.rotation.x=.25;weapon.add(mg1);
 const mg2=new THREE.Mesh(new THREE.BoxGeometry(.07,.12,.1),gm);mg2.position.set(0,-.26,-.02);mg2.rotation.x=.5;weapon.add(mg2);
+// Stock
 const st=new THREE.Mesh(new THREE.BoxGeometry(.08,.12,.3),wm);st.position.set(0,-.02,.45);weapon.add(st);
 const stB=new THREE.Mesh(new THREE.BoxGeometry(.1,.16,.08),wm);stB.position.set(0,-.04,.6);weapon.add(stB);
+// Sights
 const s1=new THREE.Mesh(new THREE.BoxGeometry(.02,.06,.02),sm);s1.position.set(0,.12,-.3);weapon.add(s1);
 const s2=new THREE.Mesh(new THREE.BoxGeometry(.02,.06,.02),sm);s2.position.set(0,.12,-.7);weapon.add(s2);
 const rail=new THREE.Mesh(new THREE.BoxGeometry(.06,.02,.5),sm);rail.position.set(0,.1,-.45);weapon.add(rail);
+// Grip
 const gr=new THREE.Mesh(new THREE.BoxGeometry(.06,.18,.08),wm);gr.position.set(0,-.13,.12);gr.rotation.x=-.2;weapon.add(gr);
+// Hands
 const rHand=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.14),skin);rHand.position.set(0,-.16,.1);weapon.add(rHand);
 const rArm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.3),cloth);rArm.position.set(0,-.2,.28);weapon.add(rArm);
 const lHand=new THREE.Mesh(new THREE.BoxGeometry(.09,.1,.14),skin);lHand.position.set(0,-.08,-.45);weapon.add(lHand);
 const lArm=new THREE.Mesh(new THREE.BoxGeometry(.1,.1,.35),cloth);lArm.position.set(0,-.1,-.6);lArm.rotation.x=.4;weapon.add(lArm);
+// Muzzle flash
 muzzleFlash=new THREE.Mesh(new THREE.PlaneGeometry(.3,.3),new THREE.MeshBasicMaterial({color:0xffff88,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
 muzzleFlash.position.set(0,.04,-1);weapon.add(muzzleFlash);
 weapon.position.set(.28,-.26,-.55);
@@ -494,7 +526,7 @@ case'Space':
     if(now-lastJumpTime<500)jumpCount++;else jumpCount=1;
     lastJumpTime=now;
     velocity.y=8;canJump=false;
-    if(jumpCount>1){velocity.y+=2} // баннихоп
+    if(jumpCount>1){velocity.y+=2}
   }
   break;
 case'ShiftLeft':moveState.run=true;break;case'KeyR':reload();break;
@@ -568,12 +600,20 @@ if(!player.inventory.includes(name)){player.inventory.push(name);player.weapons[
 player.money-=w.price;updateHUD();setStatus('Bought '+name+'!','#0f0');drawBuyMenu()}
 
 function calcDamage(w,isHead,target){let d=w.damage*(isHead?4:1);if(w.headKill&&isHead)d=1000;if(target.helmet)d*=.9;return Math.round(d)}
-function shoot(){if(!player.alive||roundState.inFreeze||buyMenuOpen||paused)return;
+function shoot(){if(!player.alive||buyMenuOpen||paused)return;
+if(roundState.inFreeze){setStatus('WAIT FOR FREEZE TIME...', '#ff0');return}
 const now=Date.now(),w=WEAPONS[player.currentWeapon],wpn=player.weapons[player.currentWeapon];
 if(!w||now-lastShot<w.fireRate||reloading||wpn.ammo<=0){if(wpn.ammo<=0)reload();return}
-lastShot=now;wpn.ammo--;updateHUD();recoil=1;player.stats.shots++;
+lastShot=now;wpn.ammo--;updateHUD();recoil=1;player.stats.shots++;shotsFired++;
 muzzleFlash.material.opacity=1;setTimeout(()=>muzzleFlash.material.opacity=0,60);
 const origin=camera.position.clone(),dir=new THREE.Vector3();camera.getWorldDirection(dir);
+// Отдача CS
+const recoilX=w.recoil.x*(0.5+Math.random()*0.5);
+const recoilY=w.recoil.y*(0.5+Math.random()*0.5);
+euler.y+=(Math.random()-.5)*recoilX;
+euler.x-=recoilY;
+euler.x=Math.max(-1.47,Math.min(1.47,euler.x));
+camera.quaternion.setFromEuler(euler);
 dir.x+=(Math.random()-.5)*w.spread;dir.y+=(Math.random()-.5)*w.spread;dir.normalize();
 if(sendState&&net)try{sendState({o:{x:origin.x,y:origin.y,z:origin.z},d:{x:dir.x,y:dir.y,z:dir.z}})}catch(e){}
 const ray=new THREE.Raycaster();ray.set(origin,dir);
@@ -624,7 +664,10 @@ function die(killerTeam,weaponName){player.alive=false;player.deaths++;addKillFe
 function respawn(){player.health=100;player.alive=true;camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}updateHUD()}
 function countAlive(team){let c=0;if(player.team===team&&player.alive)c++;for(const b of bots)if(b.userData.team===team&&b.userData.alive!==false)c++;for(const pid in remote){const p=remote[pid];if(p.team===team&&p.alive)c++}return c}
 function updateRoundState(delta){if(gameMode!=='bots5')return;
-if(roundState.inFreeze){roundState.freezeTime-=delta;if(roundState.freezeTime<=0){roundState.inFreeze=false;roundState.active=true}}
+if(roundState.inFreeze){roundState.freezeTime-=delta;
+  document.getElementById('freezeTimer').textContent='FREEZE TIME: '+Math.ceil(roundState.freezeTime)+'s';
+  document.getElementById('freezeTimer').classList.add('show');
+  if(roundState.freezeTime<=0){roundState.inFreeze=false;roundState.active=true;document.getElementById('freezeTimer').classList.remove('show')}}
 else if(roundState.active){roundState.timeLeft-=delta;
 if(bomb.planted){bomb.timer-=delta;document.getElementById('bombIndicator').textContent='BOMB PLANTED - '+Math.floor(bomb.timer)+'s';if(bomb.timer<=0){endRound('T','BOMB DETONATED');return}}
 if(roundState.timeLeft<=0&&!bomb.planted){endRound('CT','TIME EXPIRED');return}
@@ -636,7 +679,7 @@ const el=document.getElementById('roundEnd');document.getElementById('roundEndTi
 if(roundState.scoreT>=13||roundState.scoreCT>=13){setTimeout(()=>showMatchEnd(roundState.scoreT>=13?'T':'CT'),3500);return}
 roundState.round++;if(roundState.round===13&&!roundState.halfReached){roundState.halfReached=true;player.team=player.team==='T'?'CT':'T';player.helmet=player.team==='CT'}
 setTimeout(()=>{if(gameActive)startNewRound()},3000)}
-function startNewRound(){roundState.active=false;roundState.inFreeze=true;roundState.freezeTime=5;roundState.timeLeft=105;
+function startNewRound(){roundState.active=false;roundState.inFreeze=true;roundState.freezeTime=3;roundState.timeLeft=105;
 player.health=100;player.alive=true;player.money+=300;camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);
 for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
 bots.forEach(b=>scene.remove(b));bots=[];const n=gameMode==='bots5'?10:gameMode==='bots1'?1:6;for(let i=0;i<n;i++)spawnBot();
@@ -648,11 +691,9 @@ document.getElementById('newRating').textContent=nr;el.style.display='flex';game
 
 function updateBots(delta){if(!roundState.active||paused)return;const now=Date.now();
 for(const bot of bots){if(bot.userData.alive===false)continue;
-// Fog of war: бот виден только если игрок его видит
 const distToPlayer=camera.position.distanceTo(bot.position);
 bot.userData.visible=distToPlayer<50;
 bot.model.visible=bot.userData.visible||bot.userData.alive===false;
-
 let target=null,minD=Infinity;
 if(player.alive&&player.team!==bot.userData.team){const d=camera.position.distanceTo(bot.position);if(d<minD){minD=d;target={pos:camera.position,isPlayer:true}}}
 for(const o of bots){if(o===bot||o.userData.alive===false||o.userData.team===bot.userData.team)continue;const d=bot.position.distanceTo(o.position);if(d<minD){minD=d;target={pos:o.position,bot:o}}}
@@ -668,7 +709,7 @@ else{const cb=bots.find(b=>b.userData.team==='CT'&&b.userData.alive!==false);if(
 else{cb.userData.defuseTimer=(cb.userData.defuseTimer||0)+delta;if(cb.userData.defuseTimer>=5){defuseBomb();cb.userData.defuseTimer=0}}}}}
 
 function collides(x,z){const r=.4;for(const c of colliders){if(x+r>c.minX&&x-r<c.maxX&&z+r>c.minZ&&z-r<c.maxZ)return true}return false}
-function updatePlayer(delta){if(!player.alive||roundState.inFreeze||paused)return;
+function updatePlayer(delta){if(!player.alive||paused)return;
 const speed=moveState.run?12:6,dir=new THREE.Vector3();const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();
 const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
 if(moveState.forward)dir.add(f);if(moveState.backward)dir.sub(f);if(moveState.right)dir.add(r);if(moveState.left)dir.sub(r);
@@ -706,12 +747,11 @@ const w=canvas.width,h=canvas.height,cx=w/2,cy=h/2,range=MAP_SIZE;
 ctx.fillStyle='rgba(20,15,10,.85)';ctx.fillRect(0,0,w,h);
 ctx.strokeStyle='rgba(212,165,116,.3)';ctx.lineWidth=1;
 for(let i=0;i<=4;i++){ctx.beginPath();ctx.moveTo(i*w/4,0);ctx.lineTo(i*w/4,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*h/4);ctx.lineTo(w,i*h/4);ctx.stroke()}
-// Возвышенности (2 этаж)
 ctx.fillStyle='rgba(139,69,19,.5)';
-ctx.fillRect(cx+(60-camera.position.x)/range*w/2-10,cy+(60-camera.position.z)/range*h/2-10,20,20); // T spawn 2F
-ctx.fillRect(cx+(-60-camera.position.x)/range*w/2-10,cy+(-60-camera.position.z)/range*h/2-10,20,20); // CT spawn 2F
-ctx.fillRect(cx+(0-camera.position.x)/range*w/2-15,cy+(0-camera.position.z)/range*h/2-20,30,40); // Mid 2F
-ctx.fillRect(cx+(-60-camera.position.x)/range*w/2-12,cy+(60-camera.position.z)/range*h/2-12,24,24); // B site 2F
+ctx.fillRect(cx+(60-camera.position.x)/range*w/2-10,cy+(60-camera.position.z)/range*h/2-10,20,20);
+ctx.fillRect(cx+(-60-camera.position.x)/range*w/2-10,cy+(-60-camera.position.z)/range*h/2-10,20,20);
+ctx.fillRect(cx+(0-camera.position.x)/range*w/2-15,cy+(0-camera.position.z)/range*h/2-20,30,40);
+ctx.fillRect(cx+(-60-camera.position.x)/range*w/2-12,cy+(60-camera.position.z)/range*h/2-12,24,24);
 if(bombSites.A){const ax=cx+(bombSites.A.position.x-camera.position.x)/range*w/2;const ay=cy+(bombSites.A.position.z-camera.position.z)/range*h/2;ctx.fillStyle='#ff6b35';ctx.fillRect(ax-4,ay-4,8,8)}
 if(bombSites.B){const bx=cx+(bombSites.B.position.x-camera.position.x)/range*w/2;const by=cy+(bombSites.B.position.z-camera.position.z)/range*h/2;ctx.fillStyle='#4a90e2';ctx.fillRect(bx-4,by-4,8,8)}
 if(bomb.planted){const bx=cx+(bomb.position.x-camera.position.x)/range*w/2;const by=cy+(bomb.position.z-camera.position.z)/range*h/2;ctx.fillStyle='#f00';ctx.beginPath();ctx.arc(bx,by,4,0,7);ctx.fill()}
