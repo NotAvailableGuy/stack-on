@@ -54,7 +54,7 @@ input:focus{outline:none;border-color:#ffb347}
 #ammoDisplay .reserve{color:#d4a574;font-size:28px}
 #scoreboard{position:absolute;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(42,24,16,.95),rgba(139,69,19,.9));padding:10px 30px;border:2px solid #d4a574;border-radius:4px;font-family:'Black Ops One',cursive;font-size:32px;display:none;gap:20px;align-items:center}
 .team-t{color:#ff6b35}.team-ct{color:#4a90e2}.score-separator{color:#d4a574}
-#roundTimer{color:#ffb347;font-size:28px;min-width:100px;text-align:center}
+#roundTimer{color:#fff;font-size:28px;min-width:80px;text-align:center}
 #bombStatus{display:inline-flex;align-items:center;gap:6px;font-size:22px;color:#ff3333;letter-spacing:2px}
 #bombIcon{display:inline-flex;animation:bombPulse 1s infinite ease-in-out;transform-origin:center}
 #bombIcon svg{filter:drop-shadow(0 0 4px #ff6b35)}
@@ -517,7 +517,7 @@ player.money-=w.price;updateHUD();setStatus('Bought '+name+'!','#0f0');drawBuyMe
 
 function calcDamage(w,isHead,target){let d=w.damage*(isHead?4:1);if(w.headKill&&isHead)d=1000;if(target.helmet)d*=.9;return Math.round(d)}
 function shoot(){if(!player.alive||buyMenuOpen||paused)return;
-if(roundState.inFreeze){setStatus('WAIT FOR FREEZE TIME...','#ff0');return}
+if(roundState.inFreeze){setStatus('WAIT...','#ff0');return}
 const now=Date.now(),w=WEAPONS[player.currentWeapon],wpn=player.weapons[player.currentWeapon];
 if(!w||now-lastShot<w.fireRate||reloading||wpn.ammo<=0){if(wpn.ammo<=0)reload();return}
 lastShot=now;wpn.ammo--;updateHUD();recoil=1;player.stats.shots++;
@@ -584,16 +584,23 @@ function updateRoundState(delta){
   const rt=document.getElementById('roundTimer');
   const bs=document.getElementById('bombStatus');
   const bi=document.getElementById('bombIcon');
+  
   if(roundState.inFreeze){
     roundState.freezeTime-=delta;
-    rt.textContent='FREEZE '+fmt(roundState.freezeTime);
-    rt.style.color='#ff0';
+    // Просто таймер, без слова FREEZE, белый цвет
+    rt.textContent=fmt(roundState.freezeTime);
+    rt.style.color='#fff';
     bs.style.display='none';
-    if(roundState.freezeTime<=0){roundState.inFreeze=false;roundState.active=true}
+    if(roundState.freezeTime<=0){
+      roundState.inFreeze=false;
+      roundState.active=true;
+      // Принудительно запускаем ботов
+      for(const b of bots)b.userData.lastAttack=0;
+    }
   } else if(roundState.active){
     roundState.timeLeft-=delta;
     rt.textContent=fmt(roundState.timeLeft);
-    rt.style.color='#ffb347';
+    rt.style.color='#fff';
     if(bomb.planted){
       bomb.timer-=delta;
       bs.style.display='inline-flex';
@@ -682,31 +689,77 @@ function drawRadar(){
 const canvas=document.getElementById('radarCanvas');const ctx=canvas.getContext('2d');
 const w=canvas.width,h=canvas.height;
 const scale=w/220;
-ctx.fillStyle='rgba(20,15,10,.9)';ctx.fillRect(0,0,w,h);
-ctx.strokeStyle='rgba(212,165,116,.2)';ctx.lineWidth=1;
+// Очистка
+ctx.fillStyle='rgba(20,15,10,.95)';ctx.fillRect(0,0,w,h);
+// Сетка
+ctx.strokeStyle='rgba(212,165,116,.15)';ctx.lineWidth=1;
 for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(i*w/10,0);ctx.lineTo(i*w/10,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*h/10);ctx.lineTo(w,i*h/10);ctx.stroke()}
-ctx.strokeStyle='#d4a574';ctx.lineWidth=2;ctx.strokeRect(0,0,w,h);
-ctx.fillStyle='#8b4513';ctx.fillRect((60-10+100)*scale,(60-10+100)*scale,20*scale,20*scale);
-ctx.fillStyle='#4a6b8a';ctx.fillRect((-60-10+100)*scale,(-60-10+100)*scale,20*scale,20*scale);
-ctx.fillStyle='#6b4423';ctx.fillRect((40+100)*scale,(0-20+100)*scale,40*scale,40*scale);
-ctx.fillStyle='#ff6b35';ctx.fillRect((60-12+100)*scale,(-60-12+100)*scale,24*scale,24*scale);
-ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('A',(60+100)*scale-4,(-60+100)*scale+4);
-ctx.fillStyle='#6b4423';ctx.fillRect((-15+100)*scale,(0-20+100)*scale,30*scale,40*scale);
-ctx.fillStyle='#555';ctx.fillRect((-34+100)*scale,(25+100)*scale,8*scale,30*scale);
-ctx.fillStyle='#4a90e2';ctx.fillRect((-60-12+100)*scale,(60-12+100)*scale,24*scale,24*scale);
-ctx.fillStyle='#fff';ctx.fillText('B',(-60+100)*scale-4,(60+100)*scale+4);
-ctx.fillStyle='rgba(139,69,19,.4)';
-ctx.fillRect((60-10+100)*scale,(60-10+100)*scale,20*scale,20*scale);
-ctx.fillRect((-60-10+100)*scale,(-60-10+100)*scale,20*scale,20*scale);
-ctx.fillRect((-15+100)*scale,(0-20+100)*scale,30*scale,40*scale);
-ctx.fillRect((-60-12+100)*scale,(60-12+100)*scale,24*scale,24*scale);
-if(bomb.planted){const bx=(bomb.position.x+100)*scale;const by=(bomb.position.z+100)*scale;ctx.fillStyle='#f00';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill()}
-for(const b of bots){if(!b.userData.visible)continue;const bx=(b.position.x+100)*scale;const by=(b.position.z+100)*scale;ctx.fillStyle=b.userData.team==='T'?'#ff6b35':'#4a90e2';ctx.beginPath();ctx.arc(bx,by,3,0,7);ctx.fill()}
-for(const pid in remote){const p=remote[pid];if(!p.alive)continue;const bx=(p.model.position.x+100)*scale;const by=(p.model.position.z+100)*scale;ctx.fillStyle='#0f0';ctx.beginPath();ctx.arc(bx,by,4,0,7);ctx.fill()}
-const px=(camera.position.x+100)*scale;const py=(camera.position.z+100)*scale;
+// Рамка
+ctx.strokeStyle='#d4a574';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);
+
+// Вспомогательная функция: координаты мира → радар
+function wr(wx,wz){return{x:(wx+110)*scale,z:(wz+110)*scale}}
+
+// Внешние стены (границы карты)
+ctx.strokeStyle='#8b7355';ctx.lineWidth=3;
+ctx.strokeRect(wr(-100,-100).x,wr(-100,-100).z,200*scale,200*scale);
+
+// T Spawn (юго-восток)
+ctx.fillStyle='#8b4513';
+const ts=wr(50,50);ctx.fillRect(ts.x,ts.z,20*scale,20*scale);
+ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('T',ts.x+10*scale,ts.z+12*scale);
+
+// CT Spawn (северо-запад)
+ctx.fillStyle='#4a6b8a';
+const cs=wr(-70,-70);ctx.fillRect(cs.x,cs.z,20*scale,20*scale);
+ctx.fillStyle='#fff';ctx.fillText('CT',cs.x+10*scale,cs.z+12*scale);
+
+// A Long (длинный проход восток)
+ctx.fillStyle='#6b4423';
+const al=wr(40,-20);ctx.fillRect(al.x,al.z,40*scale,40*scale);
+ctx.fillStyle='#fff';ctx.font='9px Arial';ctx.fillText('A LONG',al.x+20*scale,al.z+22*scale);
+
+// A Site (северо-восток)
+ctx.fillStyle='#ff6b35';
+const as=wr(48,-72);ctx.fillRect(as.x,as.z,24*scale,24*scale);
+ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('A',as.x+12*scale,as.z+16*scale);
+
+// Mid (центр)
+ctx.fillStyle='#6b4423';
+const md=wr(-15,-20);ctx.fillRect(md.x,md.z,30*scale,40*scale);
+ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('MID',md.x+15*scale,md.z+22*scale);
+
+// B Tunnels
+ctx.fillStyle='#555';
+const bt=wr(-34,25);ctx.fillRect(bt.x,bt.z,8*scale,30*scale);
+ctx.fillStyle='#fff';ctx.font='8px Arial';ctx.fillText('TUN',bt.x+4*scale,bt.z+17*scale);
+
+// B Site (юго-запад)
+ctx.fillStyle='#4a90e2';
+const bs2=wr(-72,48);ctx.fillRect(bs2.x,bs2.z,24*scale,24*scale);
+ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('B',bs2.x+12*scale,bs2.z+16*scale);
+
+// 2 этаж (возвышенности) — полупрозрачные
+ctx.fillStyle='rgba(139,69,19,.3)';
+ctx.fillRect(ts.x,ts.z,20*scale,20*scale);
+ctx.fillRect(cs.x,cs.z,20*scale,20*scale);
+ctx.fillRect(md.x,md.z,30*scale,40*scale);
+ctx.fillRect(bs2.x,bs2.z,24*scale,24*scale);
+
+// Бомба
+if(bomb.planted){const bx=(bomb.position.x+110)*scale;const by=(bomb.position.z+110)*scale;ctx.fillStyle='#f00';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill()}
+
+// Боты
+for(const b of bots){if(!b.userData.visible)continue;const bx=(b.position.x+110)*scale;const by=(b.position.z+110)*scale;ctx.fillStyle=b.userData.team==='T'?'#ff6b35':'#4a90e2';ctx.beginPath();ctx.arc(bx,by,3,0,7);ctx.fill()}
+
+// Онлайн игроки
+for(const pid in remote){const p=remote[pid];if(!p.alive)continue;const bx=(p.model.position.x+110)*scale;const by=(p.model.position.z+110)*scale;ctx.fillStyle='#0f0';ctx.beginPath();ctx.arc(bx,by,4,0,7);ctx.fill()}
+
+// Игрок (белая точка + направление)
+const px=(camera.position.x+110)*scale;const py=(camera.position.z+110)*scale;
 ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,4,0,7);ctx.fill();
 const dir=new THREE.Vector3();camera.getWorldDirection(dir);
-ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dir.x*15*scale,py+dir.z*15*scale);ctx.stroke();
+ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+dir.x*20*scale,py+dir.z*20*scale);ctx.stroke();
 }
 
 let lastNet=0;
