@@ -12,26 +12,15 @@ body.playing{cursor:none}
 canvas{display:block}
 h1,h2,h3,.logo{font-family:'Black Ops One',cursive;letter-spacing:3px}
 
-#authScreen{position:fixed;inset:0;background:linear-gradient(180deg,#0f1923,#1a1a2e);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200}
-#authScreen h1{font-size:80px;color:#ffb347;text-shadow:4px 4px 0 #8b4513;letter-spacing:10px;margin-bottom:40px}
-.auth-box{background:rgba(26,26,46,.9);border:2px solid #ffb347;border-radius:12px;padding:40px;width:400px}
-.auth-box h2{color:#fff;margin-bottom:20px;text-align:center;font-size:28px}
-.auth-box input{width:100%;padding:12px;margin:8px 0;font-family:'Oswald',sans-serif;font-size:18px;background:#0f1923;color:#f4e4c1;border:2px solid #333;border-radius:6px}
-.auth-box input:focus{outline:none;border-color:#ffb347}
-.auth-box button{width:100%;padding:14px;margin-top:10px;font-family:'Black Ops One',cursive;font-size:20px;background:linear-gradient(180deg,#ffb347,#d4a574);color:#1a0f08;border:none;border-radius:6px;cursor:pointer;transition:all .3s;text-transform:uppercase;letter-spacing:2px}
-.auth-box button:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(255,179,71,.6)}
-.auth-box button.secondary{background:linear-gradient(180deg,#8b4513,#5a2d0c);color:#f4e4c1}
-.auth-msg{text-align:center;color:#ff3333;margin-top:10px;min-height:20px;font-size:14px}
-
-#menu{position:fixed;inset:0;background:linear-gradient(180deg,rgba(212,165,116,.3),rgba(42,24,16,.9)),radial-gradient(circle at 50% 30%,#d4a574,#8b4513 50%,#2a1810);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100;overflow-y:auto;padding:20px}
-#menu.show{display:flex}
+#menu{position:fixed;inset:0;background:linear-gradient(180deg,rgba(212,165,116,.3),rgba(42,24,16,.9)),radial-gradient(circle at 50% 30%,#d4a574,#8b4513 50%,#2a1810);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;overflow-y:auto;padding:20px}
 #menu h1{font-size:90px;text-shadow:4px 4px 0 #8b4513,8px 8px 20px rgba(0,0,0,.8);letter-spacing:12px;color:#f4e4c1}
 #menu .subtitle{color:#d4a574;font-size:20px;letter-spacing:8px;margin-bottom:20px;font-family:'Black Ops One',cursive}
 .profile-bar{background:rgba(26,15,8,.8);border:2px solid #d4a574;border-radius:8px;padding:15px 30px;margin-bottom:25px;display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 .profile-bar .nick{font-family:'Black Ops One',cursive;font-size:24px;color:#ffb347}
 .profile-bar .elo{font-family:'Black Ops One',cursive;font-size:24px;color:#e94560}
 .profile-bar .lvl{color:#d4a574;font-size:16px}
-.profile-bar button{padding:8px 16px;font-size:14px}
+.profile-bar input{padding:6px 10px;font-family:'Oswald',sans-serif;font-size:14px;background:#1a0f08;color:#f4e4c1;border:1px solid #d4a574;border-radius:4px;width:140px}
+.profile-bar button{padding:6px 14px;font-size:14px}
 .menu-container{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:1200px}
 .panel{background:linear-gradient(180deg,rgba(139,69,19,.6),rgba(42,24,16,.8));border:3px solid #d4a574;border-radius:8px;padding:25px;min-width:320px}
 .panel h2{font-size:26px;margin-bottom:15px;border-bottom:2px solid #d4a574;padding-bottom:8px;color:#f4e4c1}
@@ -62,7 +51,7 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 .lobby-team.ct h3{color:#4a90e2}
 .lobby-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .lobby-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;transition:all .3s;position:relative;overflow:hidden}
-.lobby-card:hover{background:rgba(255,255,255,.12);transform:translateY(-2px);box-shadow:0 4px 15px rgba(0,0,0,.4)}
+.lobby-card:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
 .lobby-card.me{border-color:#ffb347;background:rgba(255,179,71,.15)}
 .lobby-card .card-name{color:#fff;font-weight:bold;font-size:15px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lobby-card .card-elo{position:absolute;top:10px;right:12px;color:#e94560;font-family:'Black Ops One',cursive;font-size:14px}
@@ -150,26 +139,14 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 </head>
 <body>
 
-<div id="authScreen">
-  <h1>STACK ON</h1>
-  <div class="auth-box">
-    <h2>STACK ON</h2>
-    <input type="text" id="authNick" placeholder="NICKNAME" maxlength="16">
-    <input type="password" id="authPass" placeholder="PASSWORD" maxlength="20">
-    <button onclick="doLogin()">LOGIN</button>
-    <button onclick="doRegister()" class="secondary">REGISTER</button>
-    <div class="auth-msg" id="authMsg"></div>
-  </div>
-</div>
-
 <div id="menu">
   <h1 class="logo">STACK ON</h1>
   <div class="subtitle">TACTICAL OPS</div>
   <div class="profile-bar">
-    <div><span style="color:#888;font-size:12px">PLAYER</span><br><span class="nick" id="profNick">---</span></div>
+    <div><span style="color:#888;font-size:12px">NICK</span><br><input type="text" id="nickInput" maxlength="16" placeholder="YOUR NICK"></div>
     <div><span style="color:#888;font-size:12px">ELO</span><br><span class="elo" id="profElo">1000</span></div>
     <div><span style="color:#888;font-size:12px">LEVEL</span><br><span class="lvl" id="profLvl">1 / 10</span></div>
-    <div style="margin-left:auto"><button class="secondary" onclick="logout()" style="font-size:14px;padding:8px 16px">LOGOUT</button></div>
+    <div><span style="color:#888;font-size:12px">K/D</span><br><span class="lvl" id="profKD">0/0</span></div>
   </div>
   <div class="menu-container">
     <div class="panel">
@@ -232,7 +209,7 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
     <button onclick="startGameFromLobby()">START MATCH</button>
     <button class="secondary" onclick="leaveLobby()">LEAVE</button>
   </div>
-  <div class="lobby-info">Players will be simulated as bots. Share the room code — friends can join with the same code.</div>
+  <div class="lobby-info">Share the room code with friends. Players are simulated as bots.</div>
 </div>
 
 <div id="hud">
@@ -320,92 +297,23 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 </div>
 
 <script>
-const Accounts={
-  getAll(){try{return JSON.parse(localStorage.getItem('so_users')||'{}')}catch(e){return{}}},
-  saveAll(u){localStorage.setItem('so_users',JSON.stringify(u))},
-  register(nick,pass){
-    const u=this.getAll();
-    if(u[nick])return{ok:false,msg:'Nickname already taken'};
-    if(nick.length<3)return{ok:false,msg:'Nick too short (min 3)'};
-    if(pass.length<4)return{ok:false,msg:'Password too short (min 4)'};
-    u[nick]={pass:pass,elo:1000,wins:0,losses:0,kills:0,deaths:0};
-    this.saveAll(u);
-    return{ok:true};
-  },
-  login(nick,pass){
-    const u=this.getAll();
-    if(!u[nick])return{ok:false,msg:'User not found'};
-    if(u[nick].pass!==pass)return{ok:false,msg:'Wrong password'};
-    return{ok:true};
-  },
-  current(){return localStorage.getItem('so_current')||null},
-  setCurrent(n){localStorage.setItem('so_current',n)},
-  clearCurrent(){localStorage.removeItem('so_current')},
-  data(){const u=this.getAll();return u[this.current()]||null},
-  updateElo(delta){
-    const u=this.getAll(),n=this.current();
-    if(!u[n])return;
-    u[n].elo=Math.max(100,u[n].elo+delta);
-    this.saveAll(u);
-  },
-  updateStats(k,d,won){
-    const u=this.getAll(),n=this.current();
-    if(!u[n])return;
-    u[n].kills+=k;u[n].deaths+=d;
-    if(won)u[n].wins++;else u[n].losses++;
-    this.saveAll(u);
-  },
+/* ============ ПРОСТОЕ ХРАНИЛИЩЕ (без паролей) ============ */
+const Storage={
+  getNick(){return localStorage.getItem('so_nick')||'Player_'+Math.floor(Math.random()*9999)},
+  setNick(n){localStorage.setItem('so_nick',n)},
+  getElo(){return parseInt(localStorage.getItem('so_elo')||'1000')},
+  setElo(e){localStorage.setItem('so_elo',String(e))},
+  getKills(){return parseInt(localStorage.getItem('so_kills')||'0')},
+  getDeaths(){return parseInt(localStorage.getItem('so_deaths')||'0')},
+  addKills(k){localStorage.setItem('so_kills',String(this.getKills()+k))},
+  addDeaths(d){localStorage.setItem('so_deaths',String(this.getDeaths()+d))},
   level(e){return Math.max(1,Math.min(10,Math.floor((e-1000)/100)+1))},
   getK(e){const l=this.level(e);return l<=3?50:l<=6?40:l<=8?30:20},
   expected(a,b){return 1/(1+Math.pow(10,(b-a)/400))},
   calc(my,opp,won){return Math.round(this.getK(my)*((won?1:0)-this.expected(my,opp)))}
 };
 
-let currentUser=null;
-
-function doLogin(){
-  const n=document.getElementById('authNick').value.trim();
-  const p=document.getElementById('authPass').value;
-  const msg=document.getElementById('authMsg');
-  if(!n||!p){msg.textContent='Fill both fields';return}
-  const res=Accounts.login(n,p);
-  if(!res.ok){msg.textContent=res.msg;return}
-  Accounts.setCurrent(n);
-  enterApp();
-}
-
-function doRegister(){
-  const n=document.getElementById('authNick').value.trim();
-  const p=document.getElementById('authPass').value;
-  const msg=document.getElementById('authMsg');
-  if(!n||!p){msg.textContent='Fill both fields';return}
-  const res=Accounts.register(n,p);
-  if(!res.ok){msg.textContent=res.msg;return}
-  Accounts.setCurrent(n);
-  enterApp();
-}
-
-function enterApp(){
-  currentUser=Accounts.current();
-  const d=Accounts.data();
-  if(!d){Accounts.clearCurrent();currentUser=null;return}
-  document.getElementById('authScreen').style.display='none';
-  document.getElementById('menu').classList.add('show');
-  document.getElementById('profNick').textContent=currentUser;
-  document.getElementById('profElo').textContent=d.elo;
-  document.getElementById('profLvl').textContent=Accounts.level(d.elo)+' / 10';
-}
-
-function logout(){
-  Accounts.clearCurrent();
-  currentUser=null;
-  document.getElementById('menu').classList.remove('show');
-  document.getElementById('authScreen').style.display='flex';
-  document.getElementById('authNick').value='';
-  document.getElementById('authPass').value='';
-}
-
-function backToMenu(){location.reload()}
+let currentUser=Storage.getNick();
 
 const WEAPONS={
 SIDEARM:{damage:25,fireRate:150,magSize:20,reserve:120,spread:.02,reload:2200,auto:false,price:0,type:'pistol',recoil:{x:.02,y:.03}},
@@ -447,6 +355,19 @@ function mL(color){const k='l'+color;if(!MAT[k])MAT[k]=new THREE.MeshLambertMate
 function mS(color,r=.9,m=0){const k='s'+color+'_'+r+'_'+m;if(!MAT[k])MAT[k]=new THREE.MeshStandardMaterial({color,roughness:r,metalness:m});return MAT[k]}
 
 function fmt(t){t=Math.max(0,Math.ceil(t));const m=Math.floor(t/60);const s=t%60;return m+':'+String(s).padStart(2,'0')}
+
+function updateProfile(){
+  document.getElementById('nickInput').value=currentUser;
+  const elo=Storage.getElo();
+  document.getElementById('profElo').textContent=elo;
+  document.getElementById('profLvl').textContent=Storage.level(elo)+' / 10';
+  document.getElementById('profKD').textContent=Storage.getKills()+'/'+Storage.getDeaths();
+}
+
+document.getElementById('nickInput').addEventListener('change',function(){
+  const n=this.value.trim();
+  if(n.length>=2){currentUser=n;Storage.setNick(n);updateProfile()}
+});
 
 function initScene(){
 scene=new THREE.Scene();
@@ -582,7 +503,7 @@ const BOT_NAMES=['Sasha_Pro','Killer228','DustLord','Ace_Machine','RushB','NoSco
 
 function buildLobbyPlayers(){
   lobbyPlayers=[];
-  const myElo=Accounts.data()?.elo||1000;
+  const myElo=Storage.getElo();
   const myTeam=gameMode==='bots1'?'CT':(Math.random()>.5?'T':'CT');
   lobbyPlayers.push({name:currentUser,team:myTeam,elo:myElo,me:true});
   const pool=[...BOT_NAMES].sort(()=>Math.random()-.5);
@@ -604,7 +525,7 @@ function renderLobbyCards(){
   const card=p=>`<div class="lobby-card ${p.me?'me':''}">
     <div class="card-name">${p.name}</div>
     <div class="card-elo">${p.elo}</div>
-    <div class="card-stats"><span>K/D: 0/0</span><span>LVL ${Accounts.level(p.elo)}</span></div>
+    <div class="card-stats"><span>K/D: 0/0</span><span>LVL ${Storage.level(p.elo)}</span></div>
     <div class="card-flag"></div>
   </div>`;
   t.innerHTML=ts.slice(0,5).map(card).join('');
@@ -617,7 +538,7 @@ window.createRoom=function(){
   document.getElementById('lobbyCode').textContent=currentRoomCode;
   document.getElementById('lobbyMode').textContent=gameMode==='bots1'?'DUEL 1v1':gameMode==='ffa'?'FFA':'BOMB 5v5';
   renderLobbyCards();
-  document.getElementById('menu').classList.remove('show');
+  document.getElementById('menu').style.display='none';
   document.getElementById('lobbyScreen').classList.add('show');
 };
 
@@ -629,7 +550,7 @@ window.joinRoom=function(){
   document.getElementById('lobbyCode').textContent=currentRoomCode;
   document.getElementById('lobbyMode').textContent=gameMode==='bots1'?'DUEL 1v1':gameMode==='ffa'?'FFA':'BOMB 5v5';
   renderLobbyCards();
-  document.getElementById('menu').classList.remove('show');
+  document.getElementById('menu').style.display='none';
   document.getElementById('lobbyScreen').classList.add('show');
 };
 
@@ -643,7 +564,7 @@ window.copyRoomCode=function(){
 
 window.leaveLobby=function(){
   document.getElementById('lobbyScreen').classList.remove('show');
-  document.getElementById('menu').classList.add('show');
+  document.getElementById('menu').style.display='flex';
 };
 
 window.quickStart=function(){
@@ -714,7 +635,7 @@ function showTabBoard(){document.getElementById('tabBoard').classList.add('show'
 function hideTabBoard(){document.getElementById('tabBoard').classList.remove('show')}
 function updateTabBoard(){
   const body=document.getElementById('tabBody');let h='';const rows=[];
-  rows.push({name:currentUser,team:player.team,me:true,elo:Accounts.data()?.elo||1000,k:player.kills,d:player.deaths,dmg:player.stats.damage,hs:player.stats.shots>0?Math.round(player.stats.headshots/player.stats.shots*100):0});
+  rows.push({name:currentUser,team:player.team,me:true,elo:Storage.getElo(),k:player.kills,d:player.deaths,dmg:player.stats.damage,hs:player.stats.shots>0?Math.round(player.stats.headshots/player.stats.shots*100):0});
   for(const b of bots){const s=b.userData;rows.push({name:s.name,team:s.team,me:false,elo:s.elo,k:s.kills||0,d:s.deaths||0,dmg:s.damage||0,hs:s.shots>0?Math.round(s.headshots/s.shots*100):0})}
   rows.sort((a,b)=>b.k-a.k);
   rows.forEach(r=>{h+=`<tr class="${r.me?'me':''}"><td>${r.name}</td><td class="${r.team==='T'?'team-t':'team-ct'}">${r.team}</td><td>${r.elo}</td><td>${r.k}</td><td>${r.d}</td><td>${r.dmg}</td><td class="hs">${r.hs}%</td></tr>`});
@@ -973,12 +894,13 @@ function startNewRound(){
 
 function showMatchEnd(winTeam){
   const won=winTeam===player.team;
-  const my=Accounts.data()?.elo||1000;
+  const my=Storage.getElo();
   const opps=lobbyPlayers.filter(p=>!p.me);
   const oppAvg=opps.length?opps.reduce((s,p)=>s+p.elo,0)/opps.length:1000;
-  const ch=Accounts.calc(my,oppAvg,won);
-  Accounts.updateElo(ch);
-  Accounts.updateStats(player.kills,player.deaths,won);
+  const ch=Storage.calc(my,oppAvg,won);
+  Storage.setElo(Math.max(100,my+ch));
+  Storage.addKills(player.kills);
+  Storage.addDeaths(player.deaths);
   const el=document.getElementById('matchEnd');el.className=won?'win':'lose';
   document.getElementById('matchEndTitle').textContent=won?'VICTORY':'DEFEAT';
   const ce=document.getElementById('eloChange');
@@ -1086,7 +1008,7 @@ function drawRadar(){
 }
 
 window.startGame=function(){
-  document.getElementById('menu').classList.remove('show');
+  document.getElementById('menu').style.display='none';
   document.getElementById('lobbyScreen').classList.remove('show');
   document.getElementById('hud').style.display='block';
   gameActive=true;paused=false;
@@ -1118,7 +1040,7 @@ function animate(){
   renderer.render(scene,camera);
 }
 
-if(Accounts.current()&&Accounts.data())enterApp();
+updateProfile();
 </script>
 </body>
 </html>
