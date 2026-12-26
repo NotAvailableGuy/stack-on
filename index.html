@@ -369,17 +369,22 @@ scene.add(bot);bots.push(bot)}
 
 /* ===== NETWORK (Trystero) ===== */
 async function initNet(roomId){
-try{const t=await import('https://cdn.jsdelivr.net/npm/trystero@0.21.0/+esm');
-net=t.joinRoom({appId:'stackon-ru-2026'},roomId);
-const [ss,gs]=net.makeAction('state');sendState=ss;
-const [sSh,gSh]=net.makeAction('shoot');const [sH,gH]=net.makeAction('hit');const [sK,gK]=net.makeAction('kill');
-gs((d,pid)=>{const r=remote[pid];if(!r)return;r.targetPos={x:d.x,y:d.y,z:d.z};r.targetRot=d.r;r.health=d.h;r.alive=d.a;r.model.visible=d.a});
-gSh((d,pid)=>tracers(pid,d));
-gH((d,pid)=>{if(d.t===myId){player.health-=d.d;updateHUD();showDamage();if(player.health<=0)die(pid,d.w)}});
-gK((d,pid)=>{addKillFeedEntry({name:'YOU',team:player.team},{name:'PLAYER',team:d.vt},d.w);const r=remote[pid];if(r){r.alive=false;r.model.visible=false;setTimeout(()=>{r.alive=true;r.health=100;r.model.visible=true;updatePlayersList()},5000)}});
-net.addPeer((pid)=>{assignTeam();const model=createPlayerModel(player.team==='T'?'CT':'T',player.team==='T'?false:true);model.position.set(0,0,0);scene.add(model);const tag=document.createElement('div');tag.className='name-tag '+(model.userData.team||'');document.body.appendChild(tag);remote[pid]={id:pid,model,nameTag:tag,health:100,alive:true,team:pid<myId?'T':'CT',targetPos:{x:0,y:0,z:0},targetRot:0};setStatus('Peer connected!','#0f0')});
-net.removePeer((pid)=>{if(remote[pid]){scene.remove(remote[pid].model);remote[pid].nameTag.remove();delete remote[pid]}});
-return true}catch(e){setStatus('Online failed: '+e.message+' — bots mode active','#f00');return false}}
+try{
+  const t=await import('https://esm.sh/trystero@0.21.0');
+  net=t.joinRoom({appId:'stackon-ru-2026'},roomId);
+  const [ss,gs]=net.makeAction('state');sendState=ss;
+  const [sSh,gSh]=net.makeAction('shoot');
+  const [sH,gH]=net.makeAction('hit');
+  const [sK,gK]=net.makeAction('kill');
+  gs((d,pid)=>{const r=remote[pid];if(!r)return;r.targetPos={x:d.x,y:d.y,z:d.z};r.targetRot=d.r;r.health=d.h;r.alive=d.a;r.model.visible=d.a});
+  gSh((d,pid)=>tracers(pid,d));
+  gH((d,pid)=>{if(d.t===myId){player.health-=d.d;updateHUD();showDamage();if(player.health<=0)die(pid,d.w)}});
+  gK((d,pid)=>{addKillFeedEntry({name:'YOU',team:player.team},{name:'PLAYER',team:d.vt},d.w);const r=remote[pid];if(r){r.alive=false;r.model.visible=false;setTimeout(()=>{r.alive=true;r.health=100;r.model.visible=true;updatePlayersList()},5000)}});
+  net.onPeerJoin((pid)=>{assignTeam();const model=createPlayerModel(player.team==='T'?'CT':'T',player.team==='T'?false:true);model.position.set(0,0,0);scene.add(model);const tag=document.createElement('div');tag.className='name-tag '+(model.userData.team||'');document.body.appendChild(tag);remote[pid]={id:pid,model,nameTag:tag,health:100,alive:true,team:pid<myId?'T':'CT',targetPos:{x:0,y:0,z:0},targetRot:0};setStatus('Peer connected!','#0f0')});
+  net.onPeerLeave((pid)=>{if(remote[pid]){scene.remove(remote[pid].model);remote[pid].nameTag.remove();delete remote[pid]}});
+  return true
+}catch(e){setStatus('Online failed: '+e.message+' — bots mode active','#f00');return false}
+}
 
 function assignTeam(){const peers=net?Object.keys(net.getPeers()):[];const all=[myId,...peers].sort();player.team=all.indexOf(myId)%2===0?'T':'CT';player.helmet=player.team==='CT'}
 window.createRoom=async function(){const id=Math.random().toString(36).substr(2,6).toUpperCase();const ok=await initNet(id);if(ok){document.getElementById('roomIdDisplay').style.display='block';document.getElementById('roomIdDisplay').textContent='ID: '+id+' (click=copy link)';setStatus('Room '+id+' — share link!','#0f0');startGame(true)}};
