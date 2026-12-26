@@ -8,6 +8,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;background:#2a1810;font-family:'Oswald',sans-serif;color:#f4e4c1;cursor:default;user-select:none}
+body.playing{cursor:none}
 canvas{display:block}
 h1,h2,h3,.logo{font-family:'Black Ops One',cursive;letter-spacing:3px}
 #menu{position:fixed;inset:0;background:linear-gradient(180deg,rgba(212,165,116,.3),rgba(42,24,16,.9)),radial-gradient(circle at 50% 30%,#d4a574,#8b4513 50%,#2a1810);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;overflow-y:auto;padding:20px}
@@ -104,6 +105,34 @@ input:focus{outline:none;border-color:#ffb347}
 #pauseMenu.show{display:flex}
 #pauseMenu h2{font-size:64px;color:#ffb347;text-shadow:4px 4px 0 #8b4513;letter-spacing:8px}
 #pauseMenu button{padding:15px 40px;font-size:22px;min-width:280px}
+
+/* FACEIT-style player cards */
+#faceitBoard{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:90;justify-content:center;align-items:center}
+#faceitBoard.show{display:flex}
+.faceit-container{background:linear-gradient(180deg,#1a1a2e,#16213e);border:2px solid #0f3460;border-radius:12px;padding:30px;max-width:900px;width:90%}
+.faceit-title{text-align:center;color:#e94560;font-size:32px;margin-bottom:20px;font-family:'Black Ops One',cursive}
+.faceit-teams{display:flex;gap:20px;justify-content:space-between}
+.faceit-team{flex:1}
+.faceit-team h3{text-align:center;color:#fff;margin-bottom:15px;font-size:20px}
+.faceit-team.t h3{color:#ff6b35}
+.faceit-team.ct h3{color:#4a90e2}
+.faceit-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.faceit-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;transition:all .3s}
+.faceit-card:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.faceit-card.me{border-color:#ffb347;background:rgba(255,179,71,.1)}
+.faceit-card .name{color:#fff;font-weight:bold;font-size:14px;margin-bottom:5px}
+.faceit-card .stats{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+.faceit-card .stats span{color:#fff}
+.faceit-card .elo{color:#e94560;font-weight:bold}
+
+/* Matchmaking */
+#matchmaking{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:110;flex-direction:column;align-items:center;justify-content:center}
+#matchmaking.show{display:flex}
+#matchmaking h2{color:#ffb347;font-size:48px;margin-bottom:30px}
+#matchmaking .searching{color:#fff;font-size:24px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+#matchmaking .found{color:#0f0;font-size:32px}
+#matchmaking button{margin-top:30px}
 </style>
 </head>
 <body>
@@ -130,6 +159,7 @@ input:focus{outline:none;border-color:#ffb347}
     <div class="panel">
       <h2>ONLINE</h2>
       <button onclick="createRoom()">CREATE ROOM</button>
+      <button onclick="startMatchmaking()" style="margin-top:10px;width:100%">FIND MATCH</button>
       <div id="roomIdDisplay" style="display:none" onclick="copyRoomId()"></div>
       <div id="hostStatus" style="color:#d4a574;font-size:13px;margin-top:10px"></div>
       <div style="margin-top:15px;border-top:1px solid #8b4513;padding-top:15px">
@@ -218,9 +248,34 @@ input:focus{outline:none;border-color:#ffb347}
   </div>
 </div>
 
+<div id="faceitBoard">
+  <div class="faceit-container">
+    <h2 class="faceit-title">TEAM ROSTER</h2>
+    <div class="faceit-teams">
+      <div class="faceit-team t">
+        <h3>TERRORISTS</h3>
+        <div class="faceit-cards" id="tCards"></div>
+      </div>
+      <div class="faceit-team ct">
+        <h3>Counter-Terrorists</h3>
+        <div class="faceit-cards" id="ctCards"></div>
+      </div>
+    </div>
+    <button onclick="closeFaceit()" style="margin-top:20px;width:100%">CLOSE</button>
+  </div>
+</div>
+
+<div id="matchmaking">
+  <h2>MATCHMAKING</h2>
+  <div class="searching" id="mmStatus">Searching for players...</div>
+  <div id="mmTimer" style="color:#fff;font-size:48px;margin-top:20px">0:00</div>
+  <button onclick="cancelMatchmaking()" style="margin-top:30px">CANCEL</button>
+</div>
+
 <div id="pauseMenu">
   <h2>PAUSED</h2>
   <button onclick="resumeGame()">RESUME</button>
+  <button onclick="showFaceit()">VIEW TEAMS</button>
   <button class="secondary" onclick="leaveToMenu()">LEAVE TO MENU</button>
 </div>
 
@@ -253,20 +308,20 @@ updateUI(){const r=this.load();document.getElementById('ratingValue').textConten
 ELO.updateUI();
 
 const WEAPONS={
-SIDEARM:{damage:25,fireRate:150,magSize:20,reserve:120,spread:.02,reload:2200,auto:false,price:0,type:'pistol',recoil:{x:.02,y:.03},desc:'CT sidearm'},
-DUALS:{damage:22,fireRate:120,magSize:30,reserve:120,spread:.03,reload:2800,auto:false,price:400,type:'pistol',recoil:{x:.025,y:.035},desc:'Dual pistols'},
-REVOLVER:{damage:60,fireRate:800,magSize:8,reserve:32,spread:.01,reload:3000,auto:false,price:600,type:'pistol',recoil:{x:.05,y:.08},desc:'High dmg revolver'},
-FIVESEVEN:{damage:28,fireRate:140,magSize:20,reserve:100,spread:.018,reload:2400,auto:false,price:500,type:'pistol',recoil:{x:.02,y:.025},desc:'AP pistol'},
-TEC9:{damage:24,fireRate:100,magSize:32,reserve:120,spread:.025,reload:2300,auto:true,price:500,type:'pistol',recoil:{x:.03,y:.04},desc:'Auto pistol'},
-RAPID:{damage:22,fireRate:70,magSize:35,reserve:105,spread:.02,reload:2200,auto:true,price:1250,type:'smg',recoil:{x:.015,y:.02},desc:'Fast SMG'},
-VECTOR:{damage:20,fireRate:60,magSize:30,reserve:120,spread:.015,reload:2000,auto:true,price:1500,type:'smg',recoil:{x:.012,y:.018},desc:'Ultra SMG'},
-AK:{damage:32,fireRate:100,magSize:30,reserve:90,spread:.025,reload:2500,auto:true,price:2700,type:'rifle',recoil:{x:.02,y:.04},desc:'Assault rifle'},
-CARBINE:{damage:28,fireRate:90,magSize:30,reserve:90,spread:.018,reload:2800,auto:true,price:3100,type:'rifle',recoil:{x:.015,y:.03},desc:'Precise rifle'},
-BULL:{damage:35,fireRate:110,magSize:20,reserve:80,spread:.02,reload:3000,auto:true,price:4000,type:'rifle',recoil:{x:.025,y:.035},desc:'Bullpup'},
-MAGNUM:{damage:90,fireRate:1500,magSize:5,reserve:20,spread:.001,reload:3500,auto:false,price:4750,type:'sniper',headKill:true,recoil:{x:.08,y:.12},desc:'One-shot HEAD only'},
-SCOUTER:{damage:75,fireRate:1200,magSize:10,reserve:40,spread:.005,reload:3000,auto:false,price:1700,type:'sniper',recoil:{x:.04,y:.06},desc:'Light sniper'},
-VULCAN:{damage:18,fireRate:50,magSize:100,reserve:200,spread:.04,reload:5000,auto:true,price:5000,type:'heavy',recoil:{x:.01,y:.015},desc:'Minigun'},
-HAMMER:{damage:80,fireRate:800,magSize:7,reserve:32,spread:.03,reload:3500,auto:false,price:2000,type:'heavy',recoil:{x:.06,y:.09},desc:'Shotgun'}};
+SIDEARM:{damage:25,fireRate:150,magSize:20,reserve:120,spread:.02,reload:2200,auto:false,price:0,type:'pistol',recoil:{x:.02,y:.03}},
+DUALS:{damage:22,fireRate:120,magSize:30,reserve:120,spread:.03,reload:2800,auto:false,price:400,type:'pistol',recoil:{x:.025,y:.035}},
+REVOLVER:{damage:60,fireRate:800,magSize:8,reserve:32,spread:.01,reload:3000,auto:false,price:600,type:'pistol',recoil:{x:.05,y:.08}},
+FIVESEVEN:{damage:28,fireRate:140,magSize:20,reserve:100,spread:.018,reload:2400,auto:false,price:500,type:'pistol',recoil:{x:.02,y:.025}},
+TEC9:{damage:24,fireRate:100,magSize:32,reserve:120,spread:.025,reload:2300,auto:true,price:500,type:'pistol',recoil:{x:.03,y:.04}},
+RAPID:{damage:22,fireRate:70,magSize:35,reserve:105,spread:.02,reload:2200,auto:true,price:1250,type:'smg',recoil:{x:.015,y:.02}},
+VECTOR:{damage:20,fireRate:60,magSize:30,reserve:120,spread:.015,reload:2000,auto:true,price:1500,type:'smg',recoil:{x:.012,y:.018}},
+AK:{damage:32,fireRate:100,magSize:30,reserve:90,spread:.025,reload:2500,auto:true,price:2700,type:'rifle',recoil:{x:.02,y:.04}},
+CARBINE:{damage:28,fireRate:90,magSize:30,reserve:90,spread:.018,reload:2800,auto:true,price:3100,type:'rifle',recoil:{x:.015,y:.03}},
+BULL:{damage:35,fireRate:110,magSize:20,reserve:80,spread:.02,reload:3000,auto:true,price:4000,type:'rifle',recoil:{x:.025,y:.035}},
+MAGNUM:{damage:90,fireRate:1500,magSize:5,reserve:20,spread:.001,reload:3500,auto:false,price:4750,type:'sniper',headKill:true,recoil:{x:.08,y:.12}},
+SCOUTER:{damage:75,fireRate:1200,magSize:10,reserve:40,spread:.005,reload:3000,auto:false,price:1700,type:'sniper',recoil:{x:.04,y:.06}},
+VULCAN:{damage:18,fireRate:50,magSize:100,reserve:200,spread:.04,reload:5000,auto:true,price:5000,type:'heavy',recoil:{x:.01,y:.015}},
+HAMMER:{damage:80,fireRate:800,magSize:7,reserve:32,spread:.03,reload:3500,auto:false,price:2000,type:'heavy',recoil:{x:.06,y:.09}}};
 const buyCategories=['PISTOLS','SMG','RIFLES','SNIPERS','HEAVY'];
 const buyCategoryItems={PISTOLS:['SIDEARM','DUALS','REVOLVER','FIVESEVEN','TEC9'],SMG:['RAPID','VECTOR'],RIFLES:['AK','CARBINE','BULL'],SNIPERS:['MAGNUM','SCOUTER'],HEAVY:['VULCAN','HAMMER']};
 
@@ -274,7 +329,7 @@ let gameMode='bots5',scene,camera,renderer,clock;
 let bots=[],remote={},obstacles=[],particles=[],decorations=[];
 let player={health:100,kills:0,deaths:0,score:0,alive:true,team:'CT',helmet:true,currentWeapon:'SIDEARM',weapons:{},money:800,inventory:['SIDEARM'],stats:{damage:0,shots:0,hits:0,headshots:0}};
 let bombSites={A:null,B:null},bomb={planted:false,position:null,timer:40};
-let roundState={active:false,timeLeft:105,freezeTime:10,inFreeze:false,scoreT:0,scoreCT:0,round:1,halfReached:false};
+let roundState={active:false,timeLeft:105,freezeTime:3,inFreeze:true,scoreT:0,scoreCT:0,round:1,halfReached:false};
 let moveState={forward:false,backward:false,left:false,right:false,run:false};
 let velocity=new THREE.Vector3(),canJump=true,lastShot=0,reloading=false,gameActive=false,mouseDown=false;
 let euler=new THREE.Euler(0,0,0,'YXZ'),weapon,muzzleFlash;
@@ -286,19 +341,20 @@ let MAP_SIZE=110;
 let paused=false,tabHeld=false;
 let colliders=[];
 let jumpCount=0,lastJumpTime=0;
+let mmTimer=0,mmInterval=null;
 
 const MAT={};
 function mLambert(color){const k='l'+color;if(!MAT[k])MAT[k]=new THREE.MeshLambertMaterial({color});return MAT[k]}
 function mStd(color,rough=.9,metal=0){const k='s'+color+'_'+rough+'_'+metal;if(!MAT[k])MAT[k]=new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});return MAT[k]}
 
-function fmt(t){t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function fmt(t){t=Math.max(0,Math.ceil(t));const m=Math.floor(t/60);const s=t%60;return m+':'+String(s).padStart(2,'0')}
 
 function initScene(){
 scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
 scene.fog=new THREE.Fog(0x87ceeb,90,220);
 camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,500);
-camera.position.set(-60,1.7,-60);
+camera.position.set(-55,1.7,-55);
 renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.setSize(innerWidth,innerHeight);
@@ -416,7 +472,7 @@ g.userData={body,head,leg1:l1,leg2:l2};return g}
 
 function spawnBot(){const team=Math.random()>.5?'T':'CT';const helmet=team==='CT';
 const bot=createPlayerModel(team,helmet);
-let x,z;if(team==='T'){x=60+(Math.random()-.5)*8;z=60+(Math.random()-.5)*8}else{x=-60+(Math.random()-.5)*8;z=-60+(Math.random()-.5)*8}
+let x,z;if(team==='T'){x=55+(Math.random()-.5)*8;z=55+(Math.random()-.5)*8}else{x=-55+(Math.random()-.5)*8;z=-55+(Math.random()-.5)*8}
 bot.position.set(x,0,z);
 Object.assign(bot.userData,{health:100,speed:2+Math.random()*2,lastAttack:0,isBot:true,team,helmet,alive:true,kills:0,deaths:0,damage:0,shots:0,hits:0,headshots:0,defuseTimer:0,visible:false});
 scene.add(bot);bots.push(bot)}
@@ -444,7 +500,12 @@ window.copyRoomId=function(){navigator.clipboard.writeText(location.origin+locat
 const urlRoom=new URLSearchParams(location.search).get('room');if(urlRoom)document.getElementById('joinRoomId').value=urlRoom;
 function tracers(pid,o,d){const r=remote[pid];if(!r)return;const s=new THREE.Vector3(o.x,o.y,o.z);const e=s.clone().add(new THREE.Vector3(d.x,d.y,d.z).multiplyScalar(60));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([s,e]),new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.5}));scene.add(l);setTimeout(()=>scene.remove(l),80)}
 
-function onMouseMove(e){if(buyMenuOpen){buyHoverDetect(e);return}if(!gameActive||paused)return;euler.setFromQuaternion(camera.quaternion);euler.y-=e.movementX*.002;euler.x-=e.movementY*.002;euler.x=Math.max(-1.47,Math.min(1.47,euler.x));camera.quaternion.setFromEuler(euler)}
+function onMouseMove(e){if(buyMenuOpen){buyHoverDetect(e);return}if(!gameActive||paused)return;
+euler.setFromQuaternion(camera.quaternion);
+euler.y-=e.movementX*.002;
+euler.x-=e.movementY*.002;
+euler.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,euler.x));
+camera.quaternion.setFromEuler(euler)}
 function onMouseDown(e){if(buyMenuOpen){handleBuyClick(e);return}if(!gameActive||paused)return;if(e.button===0){mouseDown=true;shoot()}}
 function onKeyDown(e){if(!gameActive)return;
 if(e.code==='Tab'){e.preventDefault();if(!tabHeld){tabHeld=true;showTabBoard()}}
@@ -457,8 +518,10 @@ case'Digit1':switchWeapon(0);break;case'Digit2':switchWeapon(1);break;case'Digit
 function onKeyUp(e){switch(e.code){case'KeyW':moveState.forward=false;break;case'KeyS':moveState.backward=false;break;case'KeyA':moveState.left=false;break;case'KeyD':moveState.right=false;break;case'ShiftLeft':moveState.run=false;break;case'Tab':tabHeld=false;hideTabBoard();break}}
 function switchWeapon(i){if(player.inventory[i]){player.currentWeapon=player.inventory[i];updateHUD()}}
 
-function togglePause(){paused=!paused;document.getElementById('pauseMenu').classList.toggle('show',paused);if(paused){if(document.pointerLockElement)document.exitPointerLock()}}
-window.resumeGame=function(){paused=false;document.getElementById('pauseMenu').classList.remove('show')};
+function togglePause(){paused=!paused;document.getElementById('pauseMenu').classList.toggle('show',paused);
+if(paused){document.body.classList.remove('playing')}
+else{document.body.classList.add('playing')}}
+window.resumeGame=function(){paused=false;document.getElementById('pauseMenu').classList.remove('show');document.body.classList.add('playing')};
 window.leaveToMenu=function(){location.reload()};
 
 function showTabBoard(){document.getElementById('tabBoard').classList.add('show');updateTabBoard()}
@@ -471,7 +534,10 @@ rows.sort((a,b)=>b.k-a.k);
 rows.forEach(r=>{h+=`<tr class="${r.me?'me':''}"><td>${r.name}</td><td class="${r.team==='T'?'team-t':'team-ct'}">${r.team}</td><td>${r.k}</td><td>${r.d}</td><td>${r.dmg}</td><td class="hs">${r.hs}%</td></tr>`});
 body.innerHTML=h}
 
-function toggleBuyMenu(){buyMenuOpen=!buyMenuOpen;document.getElementById('buyMenu').style.display=buyMenuOpen?'block':'none';drawBuyMenu()}
+function toggleBuyMenu(){buyMenuOpen=!buyMenuOpen;document.getElementById('buyMenu').style.display=buyMenuOpen?'block':'none';
+if(buyMenuOpen){document.body.classList.remove('playing')}
+else{document.body.classList.add('playing')}
+drawBuyMenu()}
 function itemPos(i,n){const a=(i/n)*Math.PI*2-Math.PI/2;return{x:350+Math.cos(a)*180,y:350+Math.sin(a)*180}}
 function drawSil(ctx,x,y,type){ctx.fillStyle='#fff';ctx.save();ctx.translate(x,y);
 if(type==='pistol'){ctx.fillRect(-8,-3,14,6);ctx.fillRect(-2,3,4,7)}
@@ -517,7 +583,7 @@ player.money-=w.price;updateHUD();setStatus('Bought '+name+'!','#0f0');drawBuyMe
 
 function calcDamage(w,isHead,target){let d=w.damage*(isHead?4:1);if(w.headKill&&isHead)d=1000;if(target.helmet)d*=.9;return Math.round(d)}
 function shoot(){if(!player.alive||buyMenuOpen||paused)return;
-if(roundState.inFreeze){setStatus('WAIT...','#ff0');return}
+if(roundState.inFreeze){return}
 const now=Date.now(),w=WEAPONS[player.currentWeapon],wpn=player.weapons[player.currentWeapon];
 if(!w||now-lastShot<w.fireRate||reloading||wpn.ammo<=0){if(wpn.ammo<=0)reload();return}
 lastShot=now;wpn.ammo--;updateHUD();recoil=1;player.stats.shots++;
@@ -527,7 +593,7 @@ const recoilX=w.recoil.x*(0.5+Math.random()*0.5);
 const recoilY=w.recoil.y*(0.5+Math.random()*0.5);
 euler.y+=(Math.random()-.5)*recoilX;
 euler.x-=recoilY;
-euler.x=Math.max(-1.47,Math.min(1.47,euler.x));
+euler.x=Math.max(-Math.PI/2+.1,Math.min(Math.PI/2-.1,euler.x));
 camera.quaternion.setFromEuler(euler);
 dir.x+=(Math.random()-.5)*w.spread;dir.y+=(Math.random()-.5)*w.spread;dir.normalize();
 if(sendState&&net)try{sendState({o:{x:origin.x,y:origin.y,z:origin.z},d:{x:dir.x,y:dir.y,z:dir.z}})}catch(e){}
@@ -576,25 +642,26 @@ if(dA<8||dB<8){isPlanting=true;plantStart=Date.now();setStatus('HOLD E - PLANTIN
 if(player.team==='CT'&&bomb.planted){if(camera.position.distanceTo(bomb.position)<3){isDefusing=true;defuseStart=Date.now()}}}
 
 function die(killerTeam,weaponName){player.alive=false;player.deaths++;addKillFeedEntry({name:'PLAYER',team:killerTeam},{name:'YOU',team:player.team},weaponName);setTimeout(respawn,3000)}
-function respawn(){player.health=100;player.alive=true;camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}updateHUD()}
+function respawn(){player.health=100;player.alive=true;camera.position.set(player.team==='T'?55:-55,1.7,player.team==='T'?55:-55);for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}updateHUD()}
 function countAlive(team){let c=0;if(player.team===team&&player.alive)c++;for(const b of bots)if(b.userData.team===team&&b.userData.alive!==false)c++;for(const pid in remote){const p=remote[pid];if(p.team===team&&p.alive)c++}return c}
 
 function updateRoundState(delta){
   if(gameMode!=='bots5')return;
+  delta=Math.min(delta,0.05);
+  
   const rt=document.getElementById('roundTimer');
   const bs=document.getElementById('bombStatus');
   const bi=document.getElementById('bombIcon');
   
   if(roundState.inFreeze){
     roundState.freezeTime-=delta;
-    // Просто таймер, без слова FREEZE, белый цвет
     rt.textContent=fmt(roundState.freezeTime);
     rt.style.color='#fff';
     bs.style.display='none';
     if(roundState.freezeTime<=0){
+      roundState.freezeTime=0;
       roundState.inFreeze=false;
       roundState.active=true;
-      // Принудительно запускаем ботов
       for(const b of bots)b.userData.lastAttack=0;
     }
   } else if(roundState.active){
@@ -617,22 +684,53 @@ function updateRoundState(delta){
   if(gameMode==='bots5'){sb.style.display='flex';document.getElementById('scoreT').textContent=roundState.scoreT;document.getElementById('scoreCT').textContent=roundState.scoreCT}
 }
 
-function endRound(winner,reason){roundState.active=false;if(winner==='T')roundState.scoreT++;else roundState.scoreCT++;
-const el=document.getElementById('roundEnd');document.getElementById('roundEndTitle').textContent=winner==='T'?'T WINS':'CT WINS';document.getElementById('roundEndSub').textContent=reason;el.style.display='flex';setTimeout(()=>el.style.display='none',3000);
-if(roundState.scoreT>=13||roundState.scoreCT>=13){setTimeout(()=>showMatchEnd(roundState.scoreT>=13?'T':'CT'),3500);return}
-roundState.round++;if(roundState.round===13&&!roundState.halfReached){roundState.halfReached=true;player.team=player.team==='T'?'CT':'T';player.helmet=player.team==='CT'}
-setTimeout(()=>{if(gameActive)startNewRound()},3000)}
-function startNewRound(){roundState.active=false;roundState.inFreeze=true;roundState.freezeTime=10;roundState.timeLeft=105;
-player.health=100;player.alive=true;player.money+=300;camera.position.set(player.team==='T'?60:-60,1.7,player.team==='T'?60:-60);
-for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
-bots.forEach(b=>scene.remove(b));bots=[];const n=gameMode==='bots5'?10:gameMode==='bots1'?1:6;for(let i=0;i<n;i++)spawnBot();
-bomb={planted:false,position:null,timer:40};updateHUD();updatePlayersList()}
+function endRound(winner,reason){
+  roundState.active=false;
+  roundState.inFreeze=false;
+  if(winner==='T')roundState.scoreT++;else roundState.scoreCT++;
+  const el=document.getElementById('roundEnd');
+  document.getElementById('roundEndTitle').textContent=winner==='T'?'T WINS':'CT WINS';
+  document.getElementById('roundEndSub').textContent=reason;
+  el.style.display='flex';
+  setTimeout(()=>el.style.display='none',3000);
+  if(roundState.scoreT>=13||roundState.scoreCT>=13){
+    setTimeout(()=>showMatchEnd(roundState.scoreT>=13?'T':'CT'),3500);
+    return;
+  }
+  roundState.round++;
+  if(roundState.round===13&&!roundState.halfReached){
+    roundState.halfReached=true;
+    player.team=player.team==='T'?'CT':'T';
+    player.helmet=player.team==='CT';
+  }
+  setTimeout(()=>{if(gameActive)startNewRound()},3000);
+}
+
+function startNewRound(){
+  roundState.active=false;
+  roundState.inFreeze=true;
+  roundState.freezeTime=3;
+  roundState.timeLeft=105;
+  player.health=100;
+  player.alive=true;
+  player.money+=300;
+  camera.position.set(player.team==='T'?55:-55,1.7,player.team==='T'?55:-55);
+  for(const w in player.weapons){player.weapons[w].ammo=WEAPONS[w].magSize;player.weapons[w].reserve=WEAPONS[w].reserve}
+  bots.forEach(b=>scene.remove(b));
+  bots=[];
+  const n=gameMode==='bots5'?10:gameMode==='bots1'?1:6;
+  for(let i=0;i<n;i++)spawnBot();
+  bomb={planted:false,position:null,timer:40};
+  updateHUD();
+  updatePlayersList();
+}
+
 function showMatchEnd(winTeam){const won=winTeam===player.team,my=ELO.load(),ch=ELO.calc(my,1000,won),nr=my+ch;ELO.save(nr);
 const el=document.getElementById('matchEnd');el.className=won?'win':'lose';document.getElementById('matchEndTitle').textContent=won?'VICTORY':'DEFEAT';
 const ce=document.getElementById('eloChange');ce.textContent=(ch>=0?'+':'')+ch+' ELO';ce.className='elo-change '+(ch>=0?'positive':'negative');
 document.getElementById('newRating').textContent=nr;el.style.display='flex';gameActive=false}
 
-function updateBots(delta){if(!roundState.active||paused)return;const now=Date.now();
+function updateBots(delta){if(!roundState.active||paused)return;delta=Math.min(delta,0.05);const now=Date.now();
 for(const bot of bots){if(bot.userData.alive===false)continue;
 const distToPlayer=camera.position.distanceTo(bot.position);
 bot.userData.visible=distToPlayer<50;
@@ -652,7 +750,7 @@ else{const cb=bots.find(b=>b.userData.team==='CT'&&b.userData.alive!==false);if(
 else{cb.userData.defuseTimer=(cb.userData.defuseTimer||0)+delta;if(cb.userData.defuseTimer>=5){defuseBomb();cb.userData.defuseTimer=0}}}}}
 
 function collides(x,z){const r=.4;for(const c of colliders){if(x+r>c.minX&&x-r<c.maxX&&z+r>c.minZ&&z-r<c.maxZ)return true}return false}
-function updatePlayer(delta){if(!player.alive||paused)return;
+function updatePlayer(delta){if(!player.alive||paused)return;delta=Math.min(delta,0.05);
 const speed=moveState.run?12:6,dir=new THREE.Vector3();const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();
 const r=new THREE.Vector3().crossVectors(f,new THREE.Vector3(0,1,0)).normalize();
 if(moveState.forward)dir.add(f);if(moveState.backward)dir.sub(f);if(moveState.right)dir.add(r);if(moveState.left)dir.sub(r);
@@ -689,73 +787,35 @@ function drawRadar(){
 const canvas=document.getElementById('radarCanvas');const ctx=canvas.getContext('2d');
 const w=canvas.width,h=canvas.height;
 const scale=w/220;
-// Очистка
 ctx.fillStyle='rgba(20,15,10,.95)';ctx.fillRect(0,0,w,h);
-// Сетка
 ctx.strokeStyle='rgba(212,165,116,.15)';ctx.lineWidth=1;
 for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(i*w/10,0);ctx.lineTo(i*w/10,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*h/10);ctx.lineTo(w,i*h/10);ctx.stroke()}
-// Рамка
 ctx.strokeStyle='#d4a574';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);
-
-// Вспомогательная функция: координаты мира → радар
 function wr(wx,wz){return{x:(wx+110)*scale,z:(wz+110)*scale}}
-
-// Внешние стены (границы карты)
 ctx.strokeStyle='#8b7355';ctx.lineWidth=3;
 ctx.strokeRect(wr(-100,-100).x,wr(-100,-100).z,200*scale,200*scale);
-
-// T Spawn (юго-восток)
-ctx.fillStyle='#8b4513';
-const ts=wr(50,50);ctx.fillRect(ts.x,ts.z,20*scale,20*scale);
+ctx.fillStyle='#8b4513';const ts=wr(50,50);ctx.fillRect(ts.x,ts.z,20*scale,20*scale);
 ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText('T',ts.x+10*scale,ts.z+12*scale);
-
-// CT Spawn (северо-запад)
-ctx.fillStyle='#4a6b8a';
-const cs=wr(-70,-70);ctx.fillRect(cs.x,cs.z,20*scale,20*scale);
+ctx.fillStyle='#4a6b8a';const cs=wr(-70,-70);ctx.fillRect(cs.x,cs.z,20*scale,20*scale);
 ctx.fillStyle='#fff';ctx.fillText('CT',cs.x+10*scale,cs.z+12*scale);
-
-// A Long (длинный проход восток)
-ctx.fillStyle='#6b4423';
-const al=wr(40,-20);ctx.fillRect(al.x,al.z,40*scale,40*scale);
+ctx.fillStyle='#6b4423';const al=wr(40,-20);ctx.fillRect(al.x,al.z,40*scale,40*scale);
 ctx.fillStyle='#fff';ctx.font='9px Arial';ctx.fillText('A LONG',al.x+20*scale,al.z+22*scale);
-
-// A Site (северо-восток)
-ctx.fillStyle='#ff6b35';
-const as=wr(48,-72);ctx.fillRect(as.x,as.z,24*scale,24*scale);
+ctx.fillStyle='#ff6b35';const as=wr(48,-72);ctx.fillRect(as.x,as.z,24*scale,24*scale);
 ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('A',as.x+12*scale,as.z+16*scale);
-
-// Mid (центр)
-ctx.fillStyle='#6b4423';
-const md=wr(-15,-20);ctx.fillRect(md.x,md.z,30*scale,40*scale);
+ctx.fillStyle='#6b4423';const md=wr(-15,-20);ctx.fillRect(md.x,md.z,30*scale,40*scale);
 ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('MID',md.x+15*scale,md.z+22*scale);
-
-// B Tunnels
-ctx.fillStyle='#555';
-const bt=wr(-34,25);ctx.fillRect(bt.x,bt.z,8*scale,30*scale);
+ctx.fillStyle='#555';const bt=wr(-34,25);ctx.fillRect(bt.x,bt.z,8*scale,30*scale);
 ctx.fillStyle='#fff';ctx.font='8px Arial';ctx.fillText('TUN',bt.x+4*scale,bt.z+17*scale);
-
-// B Site (юго-запад)
-ctx.fillStyle='#4a90e2';
-const bs2=wr(-72,48);ctx.fillRect(bs2.x,bs2.z,24*scale,24*scale);
+ctx.fillStyle='#4a90e2';const bs2=wr(-72,48);ctx.fillRect(bs2.x,bs2.z,24*scale,24*scale);
 ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('B',bs2.x+12*scale,bs2.z+16*scale);
-
-// 2 этаж (возвышенности) — полупрозрачные
 ctx.fillStyle='rgba(139,69,19,.3)';
 ctx.fillRect(ts.x,ts.z,20*scale,20*scale);
 ctx.fillRect(cs.x,cs.z,20*scale,20*scale);
 ctx.fillRect(md.x,md.z,30*scale,40*scale);
 ctx.fillRect(bs2.x,bs2.z,24*scale,24*scale);
-
-// Бомба
 if(bomb.planted){const bx=(bomb.position.x+110)*scale;const by=(bomb.position.z+110)*scale;ctx.fillStyle='#f00';ctx.beginPath();ctx.arc(bx,by,5,0,7);ctx.fill()}
-
-// Боты
 for(const b of bots){if(!b.userData.visible)continue;const bx=(b.position.x+110)*scale;const by=(b.position.z+110)*scale;ctx.fillStyle=b.userData.team==='T'?'#ff6b35':'#4a90e2';ctx.beginPath();ctx.arc(bx,by,3,0,7);ctx.fill()}
-
-// Онлайн игроки
 for(const pid in remote){const p=remote[pid];if(!p.alive)continue;const bx=(p.model.position.x+110)*scale;const by=(p.model.position.z+110)*scale;ctx.fillStyle='#0f0';ctx.beginPath();ctx.arc(bx,by,4,0,7);ctx.fill()}
-
-// Игрок (белая точка + направление)
 const px=(camera.position.x+110)*scale;const py=(camera.position.z+110)*scale;
 ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px,py,4,0,7);ctx.fill();
 const dir=new THREE.Vector3();camera.getWorldDirection(dir);
@@ -767,8 +827,10 @@ function sendNet(){if(!net||!sendState)return;const now=Date.now();if(now-lastNe
 try{sendState({x:camera.position.x,y:camera.position.y,z:camera.position.z,r:euler.y,h:player.health,a:player.alive})}catch(e){}}
 
 window.startGame=function(online=false){
-document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='block';
+document.getElementById('menu').style.display='none';
+document.getElementById('hud').style.display='block';
 gameActive=true;
+document.body.classList.add('playing');
 try{initScene()}catch(e){setStatus('SCENE ERROR: '+e.message,'#f00');return}
 player.weapons={};for(const w in WEAPONS)player.weapons[w]={ammo:WEAPONS[w].magSize,reserve:WEAPONS[w].reserve};
 player.inventory=['SIDEARM'];player.currentWeapon='SIDEARM';player.money=800;
@@ -780,11 +842,77 @@ animate();
 };
 
 function animate(){requestAnimationFrame(animate);if(!gameActive)return;
-const delta=Math.min(clock.getDelta(),.05);
+const delta=Math.min(clock.getDelta(),0.05);
 if(!paused){updatePlayer(delta);updateRemote(delta);updateBots(delta);updateParticles(delta);updateRoundState(delta);sendNet()}
 drawRadar();
 if(tabHeld)updateTabBoard();
 renderer.render(scene,camera)}
+
+// FACEIT-style player cards
+window.showFaceit=function(){
+  document.getElementById('faceitBoard').classList.add('show');
+  const tCards=document.getElementById('tCards');
+  const ctCards=document.getElementById('ctCards');
+  tCards.innerHTML='';ctCards.innerHTML='';
+  
+  const tPlayers=[{name:'YOU',team:'T',k:player.kills,d:player.deaths,elo:ELO.load()}];
+  const ctPlayers=[];
+  
+  bots.forEach((b,i)=>{
+    const p={name:'BOT '+(i+1),team:b.userData.team,k:b.userData.kills||0,d:b.userData.deaths||0,elo:1000+Math.floor(Math.random()*500)};
+    if(b.userData.team==='T')tPlayers.push(p);else ctPlayers.push(p);
+  });
+  
+  while(tPlayers.length<5)tPlayers.push({name:'EMPTY',team:'T',k:0,d:0,elo:0});
+  while(ctPlayers.length<5)ctPlayers.push({name:'EMPTY',team:'CT',k:0,d:0,elo:0});
+  
+  tPlayers.slice(0,5).forEach(p=>{
+    tCards.innerHTML+=`<div class="faceit-card ${p.name==='YOU'?'me':''}">
+      <div class="name">${p.name}</div>
+      <div class="stats"><span>K:${p.k} D:${p.d}</span><span class="elo">${p.elo} ELO</span></div>
+    </div>`;
+  });
+  
+  ctPlayers.slice(0,5).forEach(p=>{
+    ctCards.innerHTML+=`<div class="faceit-card ${p.name==='YOU'?'me':''}">
+      <div class="name">${p.name}</div>
+      <div class="stats"><span>K:${p.k} D:${p.d}</span><span class="elo">${p.elo} ELO</span></div>
+    </div>`;
+  });
+}
+window.closeFaceit=function(){document.getElementById('faceitBoard').classList.remove('show')}
+
+// Matchmaking
+window.startMatchmaking=function(){
+  document.getElementById('matchmaking').classList.add('show');
+  mmTimer=0;
+  const statusEl=document.getElementById('mmStatus');
+  const timerEl=document.getElementById('mmTimer');
+  statusEl.textContent='Searching for players...';
+  statusEl.className='searching';
+  
+  mmInterval=setInterval(()=>{
+    mmTimer++;
+    const m=Math.floor(mmTimer/60);
+    const s=mmTimer%60;
+    timerEl.textContent=m+':'+String(s).padStart(2,'0');
+    
+    if(mmTimer>=5){
+      clearInterval(mmInterval);
+      statusEl.textContent='Match found!';
+      statusEl.className='found';
+      setTimeout(()=>{
+        document.getElementById('matchmaking').classList.remove('show');
+        gameMode='bots5';
+        startGame(false);
+      },2000);
+    }
+  },1000);
+}
+window.cancelMatchmaking=function(){
+  clearInterval(mmInterval);
+  document.getElementById('matchmaking').classList.remove('show');
+}
 </script>
 </body>
 </html>
