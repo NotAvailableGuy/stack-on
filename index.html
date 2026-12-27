@@ -619,16 +619,20 @@ function addArch(x, y, z, w, h, mat) {
 /* ============ DUST II — ЛАБИРИНТ НА ВСЮ КАРТУ ============ */
 function buildDust2() {
   var sand = mL(0xd4a574), sandD = mL(0xb8895a), groundD = mL(0x8b7355), conc = mL(0x999999), carpet = mL(0x8b2500);
+  
   // Пол
   var fl = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), mL(0xc4a574));
   fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+  
   // Внешние стены
-  addWall(0, 5, -100, 200, 10, 2, sandD); addWall(0, 5, 100, 200, 10, 2, sandD);
-  addWall(-100, 5, 0, 2, 10, 200, sandD); addWall(100, 5, 0, 2, 10, 200, sandD);
+  addWall(0, 5, -100, 200, 10, 2, sandD);
+  addWall(0, 5, 100, 200, 10, 2, sandD);
+  addWall(-100, 5, 0, 2, 10, 200, sandD);
+  addWall(100, 5, 0, 2, 10, 200, sandD);
 
-  // T SPAWN (55,55) с лабиринтом
-  addFloor(60, 4, 60, 20, 20, conc);
-  addWall(70, 2, 60, 5, 4, 20, sand); addWall(50, 2, 60, 5, 4, 20, sand);
+  // T SPAWN (55,55) — одноэтажный с лабиринтом
+  addWall(70, 2, 60, 5, 4, 20, sand);
+  addWall(50, 2, 60, 5, 4, 20, sand);
   addWall(60, 2, 70, 20, 4, 5, sand, true);
   addWallBox(65, 2, 55, 2, 4, 8, sand);
   addWallBox(55, 2, 65, 8, 4, 2, sand);
@@ -636,9 +640,9 @@ function buildDust2() {
   addDoor(60, 1.5, 70); addSign(60, 3.5, 70, 'T SPAWN', '#8b4513');
   addDecor(60, .06, 60, 8, .02, 8, carpet); addGraffiti(50, 2, 65, '#ff6b35');
 
-  // CT SPAWN (-55,-55) с лабиринтом
-  addFloor(-60, 4, -60, 20, 20, conc);
-  addWall(-70, 2, -60, 5, 4, 20, sand); addWall(-50, 2, -60, 5, 4, 20, sand);
+  // CT SPAWN (-55,-55) — одноэтажный с лабиринтом
+  addWall(-70, 2, -60, 5, 4, 20, sand);
+  addWall(-50, 2, -60, 5, 4, 20, sand);
   addWall(-60, 2, -70, 20, 4, 5, sand, true);
   addWallBox(-65, 2, -55, 2, 4, 8, sand);
   addWallBox(-55, 2, -65, 8, 4, 2, sand);
@@ -647,19 +651,23 @@ function buildDust2() {
   addDecor(-60, .06, -60, 8, .02, 8, carpet);
 
   // A LONG (60,0)
-  addWall(80, 5, 0, 4, 10, 40, sand); addWall(40, 5, 0, 4, 10, 40, sand);
-  addWallBox(50, 2, -10, 4, 4, 2, sand); addWallBox(70, 2, 10, 2, 4, 6, sand);
+  addWall(80, 5, 0, 4, 10, 40, sand);
+  addWall(40, 5, 0, 4, 10, 40, sand);
+  addWallBox(50, 2, -10, 4, 4, 2, sand);
+  addWallBox(70, 2, 10, 2, 4, 6, sand);
   addCrate(55, 1, 10); addCrate(58, 1, 12); addCrate(55, 2, 10);
   addWindow(80, 3, 0, 2, 1.5); addGraffiti(40, 3, 5, '#ff0');
   addArch(60, 0, -20, 6, 4, sand); addArch(60, 0, 0, 6, 4, sand);
 
   // A SITE (60,-60)
-  addWall(72, 3, -60, 25, 6, 3, sand); addWall(48, 3, -60, 25, 6, 3, sand);
+  addWall(72, 3, -60, 25, 6, 3, sand);
+  addWall(48, 3, -60, 25, 6, 3, sand);
   addWall(60, 3, -72, 12, 6, 3, sand, true);
   addBox(65, .75, -65, 8, 1.5, 8, conc);
   addCrate(63, 2.5, -63); addCrate(67, 2.5, -67); addCrate(65, 3.5, -65);
   addCrate(55, 1, -55); addBarrel(70, .75, -55); addBarrel(70, .75, -58);
-  addWallBox(55, 2, -65, 3, 4, 3, sand); addWallBox(65, 2, -55, 3, 4, 3, sand);
+  addWallBox(55, 2, -65, 3, 4, 3, sand);
+  addWallBox(65, 2, -55, 3, 4, 3, sand);
   bombSites.A = { position: new THREE.Vector3(60, 0, -60), radius: 8 };
   var sa = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: .3 }));
   sa.rotation.x = -Math.PI / 2; sa.position.set(60, .02, -60); scene.add(sa);
@@ -676,38 +684,41 @@ function buildDust2() {
   addArch(30, 0, -20, 5, 4, sand);
 
   // MID (0,0) с лабиринтом
-  addFloor(0, 4, 0, 30, 40, conc);
-  addWall(-15, 2, 0, 40, 4, 4, sand); addWall(15, 2, 0, 40, 4, 4, sand);
-  addWallBox(-5, 2, -5, 2, 4, 8, sand); addWallBox(5, 2, 5, 8, 4, 2, sand);
-  addWallBox(-8, 2, 8, 2, 4, 6, sand); addWallBox(8, 2, -8, 6, 4, 2, sand);
-  addWallBox(0, 2, -15, 4, 4, 2, sand); addWallBox(0, 2, 15, 4, 4, 2, sand);
+  addWall(-15, 2, 0, 40, 4, 4, sand);
+  addWall(15, 2, 0, 40, 4, 4, sand);
+  addWallBox(-5, 2, -5, 2, 4, 8, sand);
+  addWallBox(5, 2, 5, 8, 4, 2, sand);
+  addWallBox(-8, 2, 8, 2, 4, 6, sand);
+  addWallBox(8, 2, -8, 6, 4, 2, sand);
+  addWallBox(0, 2, -15, 4, 4, 2, sand);
+  addWallBox(0, 2, 15, 4, 4, 2, sand);
   addCrate(-5, 1, 5); addCrate(5, 1, -5); addCrate(0, 1, 10); addCrate(0, 1, -10);
   addArch(0, 0, -10, 6, 4, sand); addArch(0, 0, 10, 6, 4, sand);
   addSign(0, 8, -10, 'MID', '#ffb347');
 
-  // ТУННЕЛИ (пол+потолок без коллайдеров, боковые стены тонкие)
-  // Mid -> B
-  addFloor(-10, .1, 20, 8, 20, conc); addFloor(-10, 4, 20, 8, .5, 20, conc);
-  addWall(-14, 2, 20, .5, 4, 20, sand); addWall(-6, 2, 20, .5, 4, 20, sand);
-  // Mid -> A
-  addFloor(10, .1, -20, 8, 20, conc); addFloor(10, 4, -20, 8, .5, 20, conc);
-  addWall(6, 2, -20, .5, 4, 20, sand); addWall(14, 2, -20, .5, 4, 20, sand);
-  // CT -> Mid
-  addFloor(-20, .1, 0, 10, 4, conc); addFloor(-20, 4, 0, 10, .5, 4, conc);
-  addWall(-20, 2, -2, 10, 4, .5, sand); addWall(-20, 2, 2, 10, 4, .5, sand);
-  // T -> Mid
-  addFloor(20, .1, 0, 10, 4, conc); addFloor(20, 4, 0, 10, .5, 4, conc);
-  addWall(20, 2, -2, 10, 4, .5, sand); addWall(20, 2, 2, 10, 4, .5, sand);
-  // Mid -> A site
-  addFloor(0, .1, -30, 4, 10, conc); addFloor(0, 4, -30, 4, .5, 10, conc);
-  addWall(-2, 2, -30, .5, 4, 10, sand); addWall(2, 2, -30, .5, 4, 10, sand);
-  // Mid -> B site
-  addFloor(0, .1, 30, 4, 10, conc); addFloor(0, 4, 30, 4, .5, 10, conc);
-  addWall(-2, 2, 30, .5, 4, 10, sand); addWall(2, 2, 30, .5, 4, 10, sand);
+  // ТУННЕЛИ (проходимые)
+  addFloor(-10, .1, 20, 8, 20, conc);
+  addWall(-14, 2, 20, .5, 4, 20, sand);
+  addWall(-6, 2, 20, .5, 4, 20, sand);
+  addFloor(10, .1, -20, 8, 20, conc);
+  addWall(6, 2, -20, .5, 4, 20, sand);
+  addWall(14, 2, -20, .5, 4, 20, sand);
+  addFloor(-20, .1, 0, 10, 4, conc);
+  addWall(-20, 2, -2, 10, 4, .5, sand);
+  addWall(-20, 2, 2, 10, 4, .5, sand);
+  addFloor(20, .1, 0, 10, 4, conc);
+  addWall(20, 2, -2, 10, 4, .5, sand);
+  addWall(20, 2, 2, 10, 4, .5, sand);
+  addFloor(0, .1, -30, 4, 10, conc);
+  addWall(-2, 2, -30, .5, 4, 10, sand);
+  addWall(2, 2, -30, .5, 4, 10, sand);
+  addFloor(0, .1, 30, 4, 10, conc);
+  addWall(-2, 2, 30, .5, 4, 10, sand);
+  addWall(2, 2, 30, .5, 4, 10, sand);
 
   // B TUNNELS (-30,40)
-  addFloor(-30, 4, 40, 8, .5, 30, conc);
-  addWall(-34, 2, 40, 2, 4, 30, sand); addWall(-26, 2, 40, 2, 4, 30, sand);
+  addWall(-34, 2, 40, 2, 4, 30, sand);
+  addWall(-26, 2, 40, 2, 4, 30, sand);
   for (var i = 0; i < 6; i++) {
     var s = new THREE.Mesh(new THREE.BoxGeometry(6, .3, 1), conc);
     s.position.set(-30, .15 + i * .3, 25 + i);
@@ -718,13 +729,14 @@ function buildDust2() {
   addWallBox(-32, 2, 35, 2, 4, 4, sand); addCrate(-30, 1, 40);
 
   // B SITE (-60,60)
-  addFloor(-60, 4, 60, 25, 25, conc);
-  addWall(-72, 3, 60, 25, 6, 3, sand); addWall(-48, 3, 60, 25, 6, 3, sand);
+  addWall(-72, 3, 60, 25, 6, 3, sand);
+  addWall(-48, 3, 60, 25, 6, 3, sand);
   addWall(-60, 3, 72, 12, 6, 3, sand, true);
   addBox(-65, .75, 65, 10, 1.5, 6, conc);
   addCrate(-63, 2.5, 63); addCrate(-67, 2.5, 67); addCrate(-65, 3.5, 65);
   addCar(-55, 0, 55, 0x4a6b8a); addBarrel(-70, .75, 55);
-  addWallBox(-65, 2, 55, 3, 4, 3, sand); addWallBox(-55, 2, 65, 3, 4, 3, sand);
+  addWallBox(-65, 2, 55, 3, 4, 3, sand);
+  addWallBox(-55, 2, 65, 3, 4, 3, sand);
   bombSites.B = { position: new THREE.Vector3(-60, 0, 60), radius: 8 };
   var sb = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: .3 }));
   sb.rotation.x = -Math.PI / 2; sb.position.set(-60, .02, 60); scene.add(sb);
@@ -736,12 +748,17 @@ function buildDust2() {
   addWall(-20, 4, 15, 8, 2, sand); addWall(-10, 4, 15, 8, 2, sand);
   addArch(-15, 0, 15, 4, 3, sand);
 
-  // Доп. стены лабиринта по всей карте
-  addWallBox(-40, 2, -20, 2, 4, 12, sand); addWallBox(40, 2, 20, 2, 4, 12, sand);
-  addWallBox(-40, 2, 20, 12, 4, 2, sand); addWallBox(40, 2, -20, 12, 4, 2, sand);
-  addWallBox(0, 2, -50, 10, 4, 2, sand); addWallBox(0, 2, 50, 10, 4, 2, sand);
-  addWallBox(-50, 2, 0, 2, 4, 10, sand); addWallBox(50, 2, 0, 2, 4, 10, sand);
-  addCrate(-40, 1, -20); addCrate(40, 1, 20); addBarrel(-40, .75, 20); addBarrel(40, .75, -20);
+  // Доп. стены лабиринта
+  addWallBox(-40, 2, -20, 2, 4, 12, sand);
+  addWallBox(40, 2, 20, 2, 4, 12, sand);
+  addWallBox(-40, 2, 20, 12, 4, 2, sand);
+  addWallBox(40, 2, -20, 12, 4, 2, sand);
+  addWallBox(0, 2, -50, 10, 4, 2, sand);
+  addWallBox(0, 2, 50, 10, 4, 2, sand);
+  addWallBox(-50, 2, 0, 2, 4, 10, sand);
+  addWallBox(50, 2, 0, 2, 4, 10, sand);
+  addCrate(-40, 1, -20); addCrate(40, 1, 20);
+  addBarrel(-40, .75, 20); addBarrel(40, .75, -20);
 
   // Пальмы
   for (var i = 0; i < 8; i++) {
@@ -773,7 +790,6 @@ function buildDust2() {
     scene.add(lamp);
   }
 }
-
 function buildWeaponView() {
   weapon = createWeaponModel(player.currentWeapon);
   var skin = mS(0xd4a574, .8), cloth = mS(0x2c5f8d, .8);
