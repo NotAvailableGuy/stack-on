@@ -388,16 +388,19 @@ function initScene() {
   addEventListener('resize', function(){ camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 }
 
-function addBox(x, y, z, w, h, d, mat, cast) {
+function addBox(x, y, z, w, h, d, mat, cast, thin) {
   var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   b.position.set(x, y, z);
   if (cast !== false) { b.castShadow = true; b.receiveShadow = true; }
   scene.add(b); obstacles.push(b);
   if (cast !== false) {
-    colliders.push({ minX: x - w/2, maxX: x + w/2, minZ: z - d/2, maxZ: z + d/2 });
+    var cw = thin ? Math.min(w, 0.5) : w;
+    var cd = thin ? Math.min(d, 0.5) : d;
+    colliders.push({ minX: x - cw/2, maxX: x + cw/2, minZ: z - cd/2, maxZ: z + cd/2 });
   }
   return b;
 }
+
 function addDecor(x, y, z, w, h, d, mat) {
   var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true;
@@ -406,9 +409,11 @@ function addDecor(x, y, z, w, h, d, mat) {
 function addWall(x, y, z, w, h, d, mat, gap) {
   if (gap) {
     var hw = (w - 4) / 2;
-    addBox(x - hw/2 - 2, y, z, hw, h, d, mat);
-    addBox(x + hw/2 + 2, y, z, hw, h, d, mat);
-  } else { addBox(x, y, z, w, h, d, mat); }
+    addBox(x - hw/2 - 2, y, z, hw, h, d, mat, true, true);
+    addBox(x + hw/2 + 2, y, z, hw, h, d, mat, true, true);
+  } else { 
+    addBox(x, y, z, w, h, d, mat, true, true); 
+  }
 }
 function addCrate(x, y, z) {
   addBox(x, y, z, 1.5, 1.5, 1.5, mL(0x6b4423));
