@@ -1560,6 +1560,15 @@ function startNewRound() {
   if (bomb.marker) { scene.remove(bomb.marker); bomb.marker = null; }
   bomb = { planted: false, position: null, timer: 40, marker: null };
   document.getElementById('bombStatus').style.display = 'none';
+  if (collides(sx, sz)) {
+    var offset = 2;
+    if (!collides(sx + offset, sz)) sx += offset;
+    else if (!collides(sx - offset, sz)) sx -= offset;
+    else if (!collides(sx, sz + offset)) sz += offset;
+    else if (!collides(sx, sz - offset)) sz -= offset;
+  }
+  camera.position.set(sx, 1.7, sz);
+  baseCamPos.copy(camera.position);
   updateHUD(); updatePlayersList();
 }
 
