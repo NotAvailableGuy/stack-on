@@ -1505,7 +1505,7 @@ function updatePlayer(delta) {
   if (!player.alive || paused) return;
   var speed = moveState.run ? 12 : 6, dir = new THREE.Vector3();
   var f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0; f.normalize();
-  var r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).).normalize();
+  var r = new THREE.Vector3().crossVectors(f, new THREE.Vector3(0, 1, 0)).normalize();
   if (moveState.forward) dir.add(f); if (moveState.backward) dir.sub(f);
   if (moveState.right) dir.add(r); if (moveState.left) dir.sub(r);
   if (dir.length() > 0) dir.normalize();
