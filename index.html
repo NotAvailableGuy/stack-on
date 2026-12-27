@@ -1758,12 +1758,14 @@ function drawRadar() {
   ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Arial'; ctx.fillText('B', bs2.x + 12 * scale, bs2.z + 16 * scale);
   if (bomb.planted) { var bx = (bomb.position.x + 110) * scale, by = (bomb.position.z + 110) * scale; ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill(); }
   for (var i = 0; i < bots.length; i++) {
-    var b = bots[i]; if (!b.userData.visible) continue;
+  var b = bots[i];
+  if (b.userData.team === player.team || b.userData.visible) {
     var bx = (b.position.x + 110) * scale, by = (b.position.z + 110) * scale;
     if (bx < 0 || bx > w || by < 0 || by > h) continue;
     ctx.fillStyle = b.userData.team === 'T' ? '#ff6b35' : '#4a90e2';
     ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
   }
+}
   var px = (camera.position.x + 110) * scale, py = (camera.position.z + 110) * scale;
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
   var dir = new THREE.Vector3(); camera.getWorldDirection(dir);
