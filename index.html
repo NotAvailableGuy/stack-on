@@ -9,7 +9,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{overflow:hidden;background:#2a1810;font-family:'Oswald',sans-serif;color:#f4e4c1;cursor:default}
 body.playing,body.playing *{cursor:none}
-canvas{display:block}
+#gameCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;display:block}
 h1,h2,h3,.logo{font-family:'Black Ops One',cursive;letter-spacing:3px}
 #menu{position:fixed;inset:0;background:linear-gradient(180deg,rgba(101,67,33,.85),rgba(62,39,18,.95)),radial-gradient(circle at 50% 30%,#8b5a2b,#5a3a1a 50%,#2a1810);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;overflow-y:auto;padding:20px}
 #menu h1{font-size:90px;text-shadow:4px 4px 0 #3a2010;letter-spacing:12px;color:#f4e4c1}
@@ -30,6 +30,40 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 #status{color:#ffb347;margin-top:15px;text-align:center;min-height:24px;font-size:16px}
 #controls{margin-top:20px;color:#d4a574;font-size:13px;text-align:center;line-height:2;background:rgba(0,0,0,.4);padding:15px;border-radius:6px}
 #controls span{color:#ffb347;font-weight:bold}
+
+#lobbyScreen{position:fixed;inset:0;background:linear-gradient(180deg,#2a1810,#1a0f08);display:none;flex-direction:column;align-items:center;padding:30px;z-index:95;overflow-y:auto}
+#lobbyScreen.show{display:flex}
+.lobby-top{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:1000px;margin-bottom:30px;flex-wrap:wrap;gap:15px}
+.lobby-top h2{color:#ffb347;font-size:36px;letter-spacing:5px}
+.room-code-box{background:rgba(139,90,43,.3);border:2px dashed #ffb347;border-radius:8px;padding:15px 25px;cursor:pointer}
+.room-code-box:hover{background:rgba(139,90,43,.5)}
+.room-code-box .label{color:#888;font-size:12px;letter-spacing:2px}
+.room-code-box .code{color:#ffb347;font-family:'Black Ops One',cursive;font-size:32px;letter-spacing:5px}
+.lobby-mid{display:flex;gap:30px;justify-content:center;width:100%;max-width:1000px;flex-wrap:wrap}
+.lobby-team{flex:1;min-width:300px;background:rgba(255,255,255,.03);border:2px solid #333;border-radius:12px;padding:20px}
+.lobby-team.t{border-color:#ff6b35}.lobby-team.ct{border-color:#4a90e2}
+.lobby-team h3{text-align:center;font-size:22px;margin-bottom:15px}
+.lobby-team.t h3{color:#ff6b35}.lobby-team.ct h3{color:#4a90e2}
+.lobby-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;position:relative}
+.lobby-card.me{border-color:#ffb347;background:rgba(255,179,71,.15)}
+.lobby-card .card-name{color:#fff;font-weight:bold;font-size:15px;margin-bottom:6px}
+.lobby-card .card-elo{position:absolute;top:10px;right:12px;color:#e94560;font-family:'Black Ops One',cursive;font-size:14px}
+.lobby-card .card-stats{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+.lobby-card .card-stats span{color:#fff}
+.lobby-bottom{margin-top:30px;display:flex;gap:15px;flex-wrap:wrap;justify-content:center}
+.lobby-bottom button{min-width:220px;padding:15px 30px;font-size:22px}
+.lobby-info{margin-top:15px;color:#888;font-size:13px;text-align:center}
+
+#roomSettings{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:110}
+#roomSettings.show{display:flex}
+#roomSettings h2{color:#ffb347;font-size:36px;margin-bottom:20px}
+.setting-row{display:flex;align-items:center;gap:15px;margin:10px 0}
+.setting-row label{color:#f4e4c1;font-size:18px;min-width:200px}
+.setting-row select{padding:8px;font-size:16px;background:#1a0f08;color:#f4e4c1;border:2px solid #8b5a2b;border-radius:4px;min-width:200px}
+.setting-row input[type=checkbox]{width:24px;height:24px}
+#roomSettings button{margin-top:20px;padding:15px 40px;font-size:22px}
+
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none}
 #crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:26px;height:26px}
 #crosshair::before,#crosshair::after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}
@@ -99,6 +133,22 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 #lockHint{position:fixed;top:50%;left:50%;transform:translate(-50%,80px);background:rgba(0,0,0,.8);color:#ffb347;padding:15px 30px;border:2px solid #8b5a2b;border-radius:8px;font-family:'Black Ops One',cursive;font-size:20px;z-index:20;pointer-events:none;letter-spacing:3px;display:none}
 #lockHint.show{display:block}
 #netStatus{position:absolute;top:20px;left:20px;background:rgba(0,0,0,.7);padding:8px 15px;border-radius:4px;font-size:14px;color:#0f0;font-family:'Black Ops One',cursive;z-index:15}
+
+/* Спектатор снизу */
+#spectatorOverlay{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);border:2px solid #8b5a2b;border-radius:8px;padding:15px 30px;z-index:12;display:none;flex-direction:column;align-items:center;pointer-events:none}
+#spectatorOverlay.show{display:flex}
+#spectatorOverlay .text{color:#ffb347;font-family:'Black Ops One',cursive;font-size:28px;letter-spacing:3px;text-shadow:0 0 10px rgba(255,179,71,.6)}
+#spectatorOverlay .sub{color:#d4a574;font-size:16px;margin-top:5px}
+#spectatorOverlay .hint{color:#888;font-size:12px;margin-top:8px}
+
+/* Эффект хедшота со шлемом */
+#helmetHit{position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0}
+#helmetHit.show{animation:helmetFlash .3s}
+@keyframes helmetFlash{
+  0%{opacity:0;background:radial-gradient(circle,rgba(200,200,220,.9) 0%,rgba(100,100,120,.5) 40%,transparent 70%)}
+  30%{opacity:1}
+  100%{opacity:0;background:radial-gradient(circle,transparent 0%,transparent 100%)}
+}
 </style>
 </head>
 <body>
@@ -110,13 +160,14 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
     <div><span style="color:#888;font-size:12px">NICK</span><br><input type="text" id="nickInput" maxlength="16" placeholder="YOUR NICK"></div>
     <div><span style="color:#888;font-size:12px">ELO</span><br><span class="elo" id="profElo">1000</span></div>
     <div><span style="color:#888;font-size:12px">LEVEL</span><br><span class="lvl" id="profLvl">1 / 10</span></div>
+    <div><span style="color:#888;font-size:12px">MATCHES</span><br><span class="lvl" id="profMatches">0/10</span></div>
   </div>
   <div class="menu-container">
     <div class="panel">
       <h2>GAME MODE</h2>
-      <button class="mode-btn selected" onclick="selectMode('bots5',this)">BOMB MODE 5v5</button>
-      <button class="mode-btn" onclick="selectMode('bots1',this)">DUEL 1v1</button>
-      <button class="mode-btn" onclick="selectMode('ffa',this)">FREE FOR ALL</button>
+      <button class="mode-btn selected" onclick="selectMode('bots5',this)">BOMB MODE 5v5<br><span style="font-size:14px;font-family:Oswald">Competitive</span></button>
+      <button class="mode-btn" onclick="selectMode('bots1',this)">DUEL 1v1<br><span style="font-size:14px;font-family:Oswald">Bot duel</span></button>
+      <button class="mode-btn" onclick="selectMode('ffa',this)">FREE FOR ALL<br><span style="font-size:14px;font-family:Oswald">Everyone vs you</span></button>
     </div>
     <div class="panel">
       <h2>ONLINE</h2>
@@ -146,6 +197,52 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
     <div><span>SHIFT</span> run | <span>SPACE</span> jump | <span>E</span> plant/defuse | <span>G</span> drop</div>
     <div><span>TAB</span> scoreboard | <span>ESC</span> pause | <span>SCROLL</span> switch weapon</div>
   </div>
+</div>
+
+<div id="lobbyScreen">
+  <div class="lobby-top">
+    <h2>LOBBY</h2>
+    <div class="room-code-box" onclick="copyRoomCode()">
+      <div class="label">ROOM CODE - CLICK TO COPY</div>
+      <div class="code" id="lobbyCode">------</div>
+    </div>
+    <div style="text-align:right">
+      <div style="color:#888;font-size:12px">MODE</div>
+      <div style="color:#ffb347;font-family:'Black Ops One',cursive;font-size:20px" id="lobbyMode">BOMB 5v5</div>
+    </div>
+  </div>
+  <div class="lobby-mid">
+    <div class="lobby-team t"><h3>TERRORISTS</h3><div class="lobby-cards" id="lobbyTCards"></div></div>
+    <div class="lobby-team ct"><h3>COUNTER-TERRORISTS</h3><div class="lobby-cards" id="lobbyCTCards"></div></div>
+  </div>
+  <div class="lobby-bottom">
+    <button onclick="openRoomSettings()">ROOM SETTINGS</button>
+    <button onclick="startGameFromLobby()">START MATCH</button>
+    <button class="secondary" onclick="leaveLobby()">LEAVE</button>
+  </div>
+  <div class="lobby-info">Share the room code. Players connect P2P via signaling servers.</div>
+</div>
+
+<div id="roomSettings">
+  <h2>ROOM SETTINGS</h2>
+  <div class="setting-row">
+    <label>Mode:</label>
+    <select id="roomMode">
+      <option value="duel">DUEL 1v1</option>
+      <option value="partners">PARTNERS 2v2</option>
+      <option value="competitive" selected>COMPETITIVE 5v5</option>
+    </select>
+  </div>
+  <div class="setting-row">
+    <label>Bots enabled:</label>
+    <input type="checkbox" id="roomBots" checked>
+  </div>
+  <div class="setting-row">
+    <label>Room code:</label>
+    <span id="roomCodeDisplay" style="color:#ffb347;font-family:'Black Ops One',cursive;font-size:24px">------</span>
+  </div>
+  <button onclick="startRoom()">START ROOM</button>
+  <button class="secondary" onclick="closeRoomSettings()">CANCEL</button>
 </div>
 
 <div id="hud">
@@ -205,11 +302,17 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
   <div id="netStatus">OFFLINE</div>
 </div>
 
+<div id="spectatorOverlay">
+  <div class="text">SPECTATOR MODE</div>
+  <div class="sub" id="spectatorName">Watching: ---</div>
+  <div class="hint">SPACE — switch player | ESC — menu</div>
+</div>
+
 <div id="tabBoard">
   <div class="tab-content">
     <h2>SCOREBOARD</h2>
     <table class="tab-table">
-      <thead><tr><th>PLAYER</th><th>TEAM</th><th>ELO</th><th>K</th><th>D</th><th>DMG</th><th>HS%</th></tr></thead>
+      <thead><tr><th>PLAYER</th><th>TEAM</th><th>ELO</th><th>K</th><th>D</th><th>DMG</th><th>HS%</th><th>AWP</th></tr></thead>
       <tbody id="tabBody"></tbody>
     </table>
     <div style="text-align:center;color:#d4a574;margin-top:10px;font-size:13px">HOLD TAB TO VIEW</div>
@@ -223,6 +326,7 @@ input[type=text]{width:100%;padding:10px;font-family:'Oswald',sans-serif;font-si
 </div>
 
 <div id="damage"></div>
+<div id="helmetHit"></div>
 <div id="roundEnd"><h2 id="roundEndTitle"></h2><div class="sub" id="roundEndSub"></div></div>
 <div id="matchEnd">
   <h2 id="matchEndTitle">VICTORY</h2>
@@ -251,8 +355,10 @@ var Storage = {
   setElo: function(e){ localStorage.setItem('so_elo', String(e)); },
   getKills: function(){ return parseInt(localStorage.getItem('so_kills') || '0'); },
   getDeaths: function(){ return parseInt(localStorage.getItem('so_deaths') || '0'); },
+  getMatches: function(){ return parseInt(localStorage.getItem('so_matches') || '0'); },
   addKills: function(k){ localStorage.setItem('so_kills', String(this.getKills() + k)); },
   addDeaths: function(d){ localStorage.setItem('so_deaths', String(this.getDeaths() + d)); },
+  addMatch: function(){ localStorage.setItem('so_matches', String(this.getMatches() + 1)); },
   level: function(e){ return Math.max(1, Math.min(10, Math.floor((e - 1000) / 100) + 1)); },
   getK: function(e){ var l = this.level(e); return l <= 3 ? 50 : l <= 6 ? 40 : l <= 8 ? 30 : 20; },
   expected: function(a, b){ return 1 / (1 + Math.pow(10, (b - a) / 400)); },
@@ -264,7 +370,7 @@ var gameMode = 'bots5';
 var scene, camera, renderer, clock;
 var bots = [], obstacles = [], particles = [], remotePlayers = {};
 var lobbyPlayers = [];
-var player = { health: 100, kills: 0, deaths: 0, score: 0, alive: true, team: 'CT', helmet: true, currentWeapon: 'PISTOL', weapons: {}, money: 800, inventory: ['PISTOL','FRAG','FLASH'], stats: { damage: 0, shots: 0, hits: 0, headshots: 0 } };
+var player = { health: 100, kills: 0, deaths: 0, score: 0, alive: true, team: 'CT', helmet: true, currentWeapon: 'PISTOL', weapons: {}, money: 800, inventory: ['PISTOL','FRAG','FLASH'], stats: { damage: 0, shots: 0, hits: 0, headshots: 0, awpKills: 0 } };
 var bombSites = { A: null, B: null }, bomb = { planted: false, position: null, timer: 40, marker: null };
 var roundState = { active: false, timeLeft: 105, freezeTime: 10, inFreeze: true, scoreT: 0, scoreCT: 0, round: 1, halfReached: false };
 var moveState = { forward: false, backward: false, left: false, right: false, run: false };
@@ -283,9 +389,15 @@ var baseCamPos = new THREE.Vector3();
 var weaponSlotIndex = 0;
 var lastWheelTime = 0;
 var mouseSensitivity = 1;
-var spawnPoint = { x: -55, z: -55 };
+var spawnPoint = { x: -40, z: -40 };
 var net = null, myId = 'p' + Math.random().toString(36).substr(2, 6), sendState = null;
 var lockRetryTimer = null;
+var renderErrorShown = false;
+var spectatorMode = false;
+var spectatorIndex = 0;
+var roomSettings = { mode: 'competitive', bots: true };
+var isRanked = true;
+var audioCtx = null;
 
 var WEAPONS = {
   PISTOL: { damage: 25, fireRate: 150, magSize: 20, reserve: 120, spread: .02, reload: 2200, auto: false, price: 0, type: 'pistol', recoil: { x: .02, y: .03 } },
@@ -324,6 +436,36 @@ function fmt(t) { t = Math.max(0, Math.ceil(t)); var m = Math.floor(t / 60); var
 function setStatus(m, c) { var s = document.getElementById('status'); if (s) { s.textContent = m; s.style.color = c || '#ffb347'; } }
 function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
+/* Звук металлического дребезга при хедшоте со шлемом */
+function playHelmetSound() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // Основной удар
+    var osc1 = audioCtx.createOscillator();
+    var gain1 = audioCtx.createGain();
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc1.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.15);
+    gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    osc1.connect(gain1).connect(audioCtx.destination);
+    osc1.start(); osc1.stop(audioCtx.currentTime + 0.2);
+    // Металлический звон
+    var osc2 = audioCtx.createOscillator();
+    var gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(2400, audioCtx.currentTime);
+    osc2.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+    gain2.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain2.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+    osc2.connect(gain2).connect(audioCtx.destination);
+    osc2.start(); osc2.stop(audioCtx.currentTime + 0.4);
+    // Визуальный эффект
+    var hh = document.getElementById('helmetHit');
+    hh.classList.remove('show'); void hh.offsetWidth; hh.classList.add('show');
+  } catch(e) {}
+}
+
 /* ============ POINTER LOCK ============ */
 function tryLockPointer() {
   if (!renderer || !renderer.domElement) return false;
@@ -331,34 +473,28 @@ function tryLockPointer() {
   var el = renderer.domElement;
   var req = el.requestPointerLock || el.mozRequestPointerLock || el.webkitRequestPointerLock;
   if (!req) return false;
-  try { req.call(el); return true; } catch (e) { return false; }
+  try { req.call(el); return true; } catch (e) { console.log('Pointer lock failed:', e); return false; }
 }
 function hideLockHint() { var h = document.getElementById('lockHint'); if (h) h.classList.remove('show'); }
 function showLockHint() { var h = document.getElementById('lockHint'); if (h) h.classList.add('show'); }
 
-document.addEventListener('click', function() {
+document.addEventListener('click', function(e) {
   if (!gameActive || paused || buyMenuOpen) return;
+  if (spectatorMode) return;
   hideLockHint();
   var ok = tryLockPointer();
   if (!ok && !lockRetryTimer) {
     lockRetryTimer = setTimeout(function() {
       lockRetryTimer = null;
-      if (gameActive && !paused && !buyMenuOpen) {
-        if (!tryLockPointer()) showLockHint();
-      }
+      if (gameActive && !paused && !buyMenuOpen && !spectatorMode) { if (!tryLockPointer()) showLockHint(); }
     }, 1300);
   }
 });
 document.addEventListener('contextmenu', function(e) { if (gameActive) e.preventDefault(); });
 document.addEventListener('pointerlockchange', function() {
   if (!gameActive) return;
-  if (document.pointerLockElement === renderer.domElement) {
-    document.body.classList.add('playing');
-    hideLockHint();
-  } else if (!paused && !buyMenuOpen) {
-    document.body.classList.remove('playing');
-    showLockHint();
-  }
+  if (document.pointerLockElement === renderer.domElement) { document.body.classList.add('playing'); hideLockHint(); }
+  else if (!paused && !buyMenuOpen && !spectatorMode) { document.body.classList.remove('playing'); showLockHint(); }
 });
 
 /* ============ MAP HELPERS ============ */
@@ -368,77 +504,42 @@ function addBox(x, y, z, w, h, d, mat, cast, noCol) {
   b.position.set(x, y, z);
   if (cast !== false) { b.castShadow = true; b.receiveShadow = true; }
   scene.add(b); obstacles.push(b);
-  if (cast !== false && !noCol) {
-    colliders.push({ minX: x - w/2, maxX: x + w/2, minZ: z - d/2, maxZ: z + d/2 });
-  }
+  if (cast !== false && !noCol) colliders.push({ minX: x - w/2, maxX: x + w/2, minZ: z - d/2, maxZ: z + d/2 });
   return b;
 }
 function addDecor(x, y, z, w, h, d, mat) {
   if (!isNum(x) || !isNum(y) || !isNum(z)) return null;
   var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true;
-  scene.add(b); return b;
+  b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; scene.add(b); return b;
 }
 function addWallBox(x, y, z, w, h, d, mat) {
+  if (!isNum(x) || !isNum(y) || !isNum(z)) return null;
   var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true;
-  scene.add(b); obstacles.push(b);
-  var cw = Math.min(w, 0.5), cd = Math.min(d, 0.5);
-  colliders.push({ minX: x - cw/2, maxX: x + cw/2, minZ: z - cd/2, maxZ: z + cd/2 });
+  b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; scene.add(b); obstacles.push(b);
+  // Полная толщина коллайдера — игрок не пройдёт
+  colliders.push({ minX: x - w/2, maxX: x + w/2, minZ: z - d/2, maxZ: z + d/2 });
 }
-function addWall(x, y, z, w, h, d, mat, gap) {
-  if (gap) {
-    var hw = (w - 4) / 2;
-    addWallBox(x - hw/2 - 2, y, z, hw, h, d, mat);
-    addWallBox(x + hw/2 + 2, y, z, hw, h, d, mat);
-  } else { addWallBox(x, y, z, w, h, d, mat); }
-}
-function addFloor(x, y, z, w, d, mat) { return addBox(x, y, z, w, 0.2, d, mat, true, true); }
 function addCrate(x, y, z) { addBox(x, y, z, 1.5, 1.5, 1.5, mL(0x6b4423)); }
 function addBarrel(x, y, z) { addBox(x, y, z, 1, 1.2, 1, mL(0x555555)); }
 function addCar(x, y, z, col) {
   var g = new THREE.Group();
-  var b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 4.5), mS(col, .5));
-  b.position.y = .7; b.castShadow = true; g.add(b);
-  var t = new THREE.Mesh(new THREE.BoxGeometry(2, .9, 2.5), mS(0x333333, .5));
-  t.position.y = 1.65; t.castShadow = true; g.add(t);
-  g.position.set(x, y, z); g.rotation.y = Math.PI / 4;
-  scene.add(g); obstacles.push(b);
+  var b = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1, 4.5), mS(col, .5)); b.position.y = .7; b.castShadow = true; g.add(b);
+  var t = new THREE.Mesh(new THREE.BoxGeometry(2, .9, 2.5), mS(0x333333, .5)); t.position.y = 1.65; t.castShadow = true; g.add(t);
+  g.position.set(x, y, z); g.rotation.y = Math.PI / 4; scene.add(g); obstacles.push(b);
   colliders.push({ minX: x - 2.2, maxX: x + 2.2, minZ: z - 2.2, maxZ: z + 2.2 });
 }
 function addLetter(L, x, y, z, col) {
-  var mat = mS(col, .5, 0); mat.emissive = new THREE.Color(col); mat.emissiveIntensity = .4;
-  var sz = .5;
+  var mat = mS(col, .5, 0); mat.emissive = new THREE.Color(col); mat.emissiveIntensity = .4; var sz = .5;
   var pos = L === 'A' ? [[-1,0],[0,0],[1,0],[-1,1],[1,1],[-1,2],[0,2],[1,2],[-1,3],[1,3],[-1,4],[0,4],[1,4]] : [[-1,0],[0,0],[-1,1],[1,1],[-1,2],[0,2],[-1,3],[1,3],[-1,4],[0,4]];
-  for (var i = 0; i < pos.length; i++) {
-    var c = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, sz), mat);
-    c.position.set(x + pos[i][0] * sz, y + pos[i][1] * sz + .2, z);
-    scene.add(c);
-  }
+  for (var i = 0; i < pos.length; i++) { var c = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, sz), mat); c.position.set(x + pos[i][0] * sz, y + pos[i][1] * sz + .2, z); scene.add(c); }
 }
 function createPalm(x, z) {
   var g = new THREE.Group();
-  var tr = new THREE.Mesh(new THREE.CylinderGeometry(.3, .4, 5, 6), mL(0x6b4423));
-  tr.position.y = 2.5; tr.castShadow = true; g.add(tr);
+  var tr = new THREE.Mesh(new THREE.CylinderGeometry(.3, .4, 5, 6), mL(0x6b4423)); tr.position.y = 2.5; tr.castShadow = true; g.add(tr);
   var lm = mL(0x2d5016);
-  for (var i = 0; i < 5; i++) {
-    var lf = new THREE.Mesh(new THREE.ConeGeometry(1.4, .9, 4), lm);
-    var a = i / 5 * Math.PI * 2;
-    lf.position.set(Math.cos(a) * .7, 5, Math.sin(a) * .7);
-    lf.rotation.z = Math.cos(a) * .6; lf.rotation.x = Math.sin(a) * .6; g.add(lf);
-  }
+  for (var i = 0; i < 5; i++) { var lf = new THREE.Mesh(new THREE.ConeGeometry(1.4, .9, 4), lm); var a = i / 5 * Math.PI * 2; lf.position.set(Math.cos(a) * .7, 5, Math.sin(a) * .7); lf.rotation.z = Math.cos(a) * .6; lf.rotation.x = Math.sin(a) * .6; g.add(lf); }
   g.position.set(x, 0, z); scene.add(g); obstacles.push(tr);
   colliders.push({ minX: x - .4, maxX: x + .4, minZ: z - .4, maxZ: z + .4 });
-}
-function addWindow(x, y, z, w, h) {
-  addBox(x, y, z, w, h, .1, mL(0x333333), true, true);
-  var g = new THREE.Mesh(new THREE.PlaneGeometry(w - .2, h - .2), new THREE.MeshBasicMaterial({ color: 0x87ceeb, transparent: true, opacity: .3 }));
-  g.position.set(x, y, z + .06); scene.add(g);
-}
-function addDoor(x, y, z) {
-  addBox(x, y, z, 1.5, 3, .15, mL(0x5a2d0c), true, true);
-  var kn = new THREE.Mesh(new THREE.BoxGeometry(.15, .2, .3), mL(0x888888));
-  kn.position.set(x + .5, y - 1, z + .1); scene.add(kn);
 }
 function addSign(x, y, z, text, color) {
   var c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -456,241 +557,124 @@ function addGraffiti(x, y, z, color) {
   var g = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .7 }));
   g.position.set(x, y, z); scene.add(g);
 }
-function addPipe(x, y, z, h) {
-  var p = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, h, 8), mL(0x666666));
-  p.position.set(x, y + h/2, z); p.castShadow = true; scene.add(p);
-}
-function addArch(x, y, z, w, h, mat) {
-  addWallBox(x - w/2 + .5, y + h/2, z, 1, h, 1, mat);
-  addWallBox(x + w/2 - .5, y + h/2, z, 1, h, 1, mat);
-  addBox(x, y + h, z, w, 1, 1, mat, true, true);
-}
+function addPipe(x, y, z, h) { var p = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, h, 8), mL(0x666666)); p.position.set(x, y + h/2, z); p.castShadow = true; scene.add(p); }
+function addArch(x, y, z, w, h, mat) { addWallBox(x - w/2 + .5, y + h/2, z, 1, h, 1, mat); addWallBox(x + w/2 - .5, y + h/2, z, 1, h, 1, mat); addBox(x, y + h, z, w, 1, 1, mat, true, true); }
 
-/* ============ DUST II ============ */
+/* ============ ЛАБИРИНТ — единая структура ============ */
 function buildDust2() {
-  console.log('=== STARTING BUILD DUST2 ===');
-  var sand = mL(0xd4a574), sandD = mL(0xb8895a), groundD = mL(0x8b7355), conc = mL(0x999999), carpet = mL(0x8b2500);
+  console.log('=== BUILD START ===');
+  var sand = mL(0xd4a574), sandD = mL(0xb8895a), conc = mL(0x999999), carpet = mL(0x8b2500);
+  var fl = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), mL(0xc4a574));
+  fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+
+  // Внешние стены (толщина 2)
+  addWallBox(0, 2, -80, 160, 4, 2, sandD);
+  addWallBox(0, 2, 80, 160, 4, 2, sandD);
+  addWallBox(-80, 2, 0, 2, 4, 160, sandD);
+  addWallBox(80, 2, 0, 2, 4, 160, sandD);
+
+  // СПАВНЫ — коробки без внутренних стен, только выход
+  // CT спавн (-40,-40): коробка 14x14, выход на восток
+  addWallBox(-47, 2, -40, 2, 4, 14, sand);   // запад
+  addWallBox(-40, 2, -47, 14, 4, 2, sand);   // север
+  addWallBox(-40, 2, -33, 10, 4, 2, sand);   // юг (с проходом 4)
+  // Выход: от -35 до -33 по X на южной стене — оставлен открытым
   
-  try {
-    var fl = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), mL(0xc4a574));
-    fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
-    console.log('✓ Floor added');
-  } catch(e) { console.error('✗ Floor fail:', e); }
-  
-  try {
-    addWall(0, 5, -100, 200, 10, 2, sandD);
-    addWall(0, 5, 100, 200, 10, 2, sandD);
-    addWall(-100, 5, 0, 2, 10, 200, sandD);
-    addWall(100, 5, 0, 2, 10, 200, sandD);
-    console.log('✓ Outer walls added');
-  } catch(e) { console.error('✗ Outer walls fail:', e); }
+  // T спавн (40,40): коробка 14x14, выход на запад
+  addWallBox(47, 2, 40, 2, 4, 14, sand);     // восток
+  addWallBox(40, 2, 47, 14, 4, 2, sand);     // север
+  addWallBox(40, 2, 33, 10, 4, 2, sand);     // юг (с проходом)
+  addWallBox(33, 2, 40, 2, 4, 10, sand);     // запад (с проходом 4)
 
-  try {
-    addWall(70, 2, 60, 5, 4, 20, sand);
-    addWall(50, 2, 60, 5, 4, 20, sand);
-    addWall(60, 2, 70, 20, 4, 5, sand, true);
-    addWallBox(65, 2, 55, 2, 4, 8, sand);
-    addWallBox(55, 2, 65, 8, 4, 2, sand);
-    addCrate(57, 1, 57); addCrate(63, 1, 63); addBarrel(60, .75, 65);
-    addDoor(60, 1.5, 70); addSign(60, 3.5, 70, 'T SPAWN', '#8b4513');
-    addDecor(60, .06, 60, 8, .02, 8, carpet); addGraffiti(50, 2, 65, '#ff6b35');
-    console.log('✓ T spawn added');
-  } catch(e) { console.error('✗ T spawn fail:', e); }
+  // Единый лабиринт — массив стен [x, z, w, d]
+  // Формирует коридоры и комнаты по всей карте
+  var walls = [
+    // Горизонтальные коридоры (z-линии)
+    [-60,-60,20,2],[-30,-60,20,2],[0,-60,20,2],[30,-60,20,2],
+    [-60,-40,20,2],[-30,-40,20,2],[0,-40,20,2],[30,-40,20,2],
+    [-60,-20,20,2],[-30,-20,20,2],[0,-20,20,2],[30,-20,20,2],
+    [-60,0,20,2],[-30,0,20,2],[0,0,20,2],[30,0,20,2],
+    [-60,20,20,2],[-30,20,20,2],[0,20,20,2],[30,20,20,2],
+    [-60,40,20,2],[-30,40,20,2],[0,40,20,2],[30,40,20,2],
+    [-60,60,20,2],[-30,60,20,2],[0,60,20,2],[30,60,20,2],
+    // Вертикальные коридоры (x-линии)
+    [-60,-60,2,20],[-60,-30,2,20],[-60,0,2,20],[-60,30,2,20],
+    [-40,-60,2,20],[-40,-30,2,20],[-40,0,2,20],[-40,30,2,20],
+    [-20,-60,2,20],[-20,-30,2,20],[-20,0,2,20],[-20,30,2,20],
+    [0,-60,2,20],[0,-30,2,20],[0,0,2,20],[0,30,2,20],
+    [20,-60,2,20],[20,-30,2,20],[20,0,2,20],[20,30,2,20],
+    [40,-60,2,20],[40,-30,2,20],[40,0,2,20],[40,30,2,20],
+    [60,-60,2,20],[60,-30,2,20],[60,0,2,20],[60,30,2,20],
+    // Дополнительные перегородки для сложности
+    [-50,-50,10,2],[-50,-10,10,2],[-50,30,10,2],
+    [-10,-50,2,10],[-10,-10,2,10],[-10,30,2,10],
+    [30,-50,10,2],[30,-10,10,2],[30,30,10,2],
+    [50,-50,2,10],[50,-10,2,10],[50,30,2,10],
+    // Укрытия в центрах комнат
+    [-45,-45,4,2],[-45,-5,4,2],[-45,35,4,2],
+    [-5,-45,2,4],[-5,-5,2,4],[-5,35,2,4],
+    [35,-45,4,2],[35,-5,4,2],[35,35,4,2],
+    [45,-45,2,4],[45,-5,2,4],[45,35,2,4]
+  ];
+  for (var i = 0; i < walls.length; i++) {
+    var w = walls[i];
+    addWallBox(w[0], 2, w[1], w[2], 4, w[3], sand);
+  }
+  console.log('✓ Maze walls:', walls.length);
 
-  try {
-    addWall(-70, 2, -60, 5, 4, 20, sand);
-    addWall(-50, 2, -60, 5, 4, 20, sand);
-    addWall(-60, 2, -70, 20, 4, 5, sand, true);
-    addWallBox(-65, 2, -55, 2, 4, 8, sand);
-    addWallBox(-55, 2, -65, 8, 4, 2, sand);
-    addCrate(-57, 1, -57); addCrate(-63, 1, -63); addBarrel(-60, .75, -65);
-    addDoor(-60, 1.5, -70); addSign(-60, 3.5, -70, 'CT SPAWN', '#4a90e2');
-    addDecor(-60, .06, -60, 8, .02, 8, carpet);
-    console.log('✓ CT spawn added');
-  } catch(e) { console.error('✗ CT spawn fail:', e); }
+  // Сайты
+  bombSites.A = { position: new THREE.Vector3(40, 0, -40), radius: 8 };
+  var sa = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: .3 }));
+  sa.rotation.x = -Math.PI / 2; sa.position.set(40, .02, -40); scene.add(sa);
+  addLetter('A', 40, 2, -48, 0xff6b35); addSign(40, 5, -52, 'SITE A', '#ff6b35');
+  bombSites.B = { position: new THREE.Vector3(-40, 0, 40), radius: 8 };
+  var sb = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: .3 }));
+  sb.rotation.x = -Math.PI / 2; sb.position.set(-40, .02, 40); scene.add(sb);
+  addLetter('B', -40, 2, 48, 0x4a90e2); addSign(-40, 5, 52, 'SITE B', '#4a90e2');
 
-  try {
-    addWall(80, 5, 0, 4, 10, 40, sand);
-    addWall(40, 5, 0, 4, 10, 40, sand);
-    addWallBox(50, 2, -10, 4, 4, 2, sand);
-    addWallBox(70, 2, 10, 2, 4, 6, sand);
-    addCrate(55, 1, 10); addCrate(58, 1, 12); addCrate(55, 2, 10);
-    addWindow(80, 3, 0, 2, 1.5); addGraffiti(40, 3, 5, '#ff0');
-    addArch(60, 0, -20, 6, 4, sand); addArch(60, 0, 0, 6, 4, sand);
-    console.log('✓ A long added');
-  } catch(e) { console.error('✗ A long fail:', e); }
+  // Зоны
+  addSign(-40, 3.5, -50, 'CT SPAWN', '#4a90e2'); addSign(40, 3.5, 50, 'T SPAWN', '#8b4513');
+  addSign(0, 5, 0, 'MID', '#ffb347'); addSign(40, 5, 0, 'A LONG', '#ffb347');
+  addSign(-20, 5, 30, 'B TUN', '#aaa'); addSign(20, 5, -20, 'A SHORT', '#0f0');
+  addDecor(-40, .06, -40, 8, .02, 8, carpet); addDecor(40, .06, 40, 8, .02, 8, carpet);
+  addGraffiti(35, 2, 45, '#ff6b35'); addGraffiti(25, 3, 5, '#ff0'); addGraffiti(-35, 2, 45, '#f00');
+  addArch(40, 0, -20, 6, 4, sand); addArch(0, 0, -10, 6, 4, sand); addArch(0, 0, 10, 6, 4, sand);
+  addArch(-20, 0, 20, 5, 4, sand); addArch(-40, 0, 30, 5, 4, sand);
+  addPipe(-25, 0, 25, 4); addPipe(45, 0, 35, 4); addPipe(-45, 0, -35, 4);
 
-  try {
-    addWall(72, 3, -60, 25, 6, 3, sand);
-    addWall(48, 3, -60, 25, 6, 3, sand);
-    addWall(60, 3, -72, 12, 6, 3, sand, true);
-    addBox(65, .75, -65, 8, 1.5, 8, conc);
-    addCrate(63, 2.5, -63); addCrate(67, 2.5, -67); addCrate(65, 3.5, -65);
-    addCrate(55, 1, -55); addBarrel(70, .75, -55); addBarrel(70, .75, -58);
-    addWallBox(55, 2, -65, 3, 4, 3, sand);
-    addWallBox(65, 2, -55, 3, 4, 3, sand);
-    bombSites.A = { position: new THREE.Vector3(60, 0, -60), radius: 8 };
-    var sa = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0xff6b35, transparent: true, opacity: .3 }));
-    sa.rotation.x = -Math.PI / 2; sa.position.set(60, .02, -60); scene.add(sa);
-    addLetter('A', 60, 2, -68, 0xff6b35); addSign(60, 5, -72, 'SITE A', '#ff6b35');
-    console.log('✓ A site added');
-  } catch(e) { console.error('✗ A site fail:', e); }
+  // Ящики и бочки в комнатах
+  var crates = [[-45,-45],[-45,-5],[-45,35],[-5,-45],[-5,-5],[-5,35],[35,-45],[35,-5],[35,35],[45,-45],[45,-5],[45,35]];
+  for (var i = 0; i < crates.length; i++) addCrate(crates[i][0], 1, crates[i][1]);
+  var barrels = [[-50,-50],[-50,0],[-50,50],[0,-50],[0,50],[50,-50],[50,0],[50,50]];
+  for (var i = 0; i < barrels.length; i++) addBarrel(barrels[i][0], .75, barrels[i][1]);
+  addCar(-35, 0, 45, 0x4a6b8a);
+  addBox(45, .75, -45, 8, 1.5, 8, conc);
+  addBox(-45, .75, 45, 10, 1.5, 6, conc);
 
-  try {
-    for (var i = 0; i < 5; i++) {
-      var s = new THREE.Mesh(new THREE.BoxGeometry(4, .3 + i * .3, 2), conc);
-      s.position.set(30, .15 + i * .15, -30 - i * 2);
-      s.castShadow = s.receiveShadow = true; scene.add(s); obstacles.push(s);
-      colliders.push({ minX: 28, maxX: 32, minZ: -32 - i * 2, maxZ: -28 - i * 2 });
-    }
-    addWall(25, 3, -25, 15, 6, 3, sand); addWall(35, 3, -25, 15, 6, 3, sand);
-    addArch(30, 0, -20, 5, 4, sand);
-    console.log('✓ A short added');
-  } catch(e) { console.error('✗ A short fail:', e); }
+  // Пальмы
+  var palms = [[15,15],[-15,-15],[35,-15],[-35,15],[15,35],[-15,-35],[55,-55],[-55,55]];
+  for (var i = 0; i < palms.length; i++) createPalm(palms[i][0], palms[i][1]);
 
-  try {
-    addWall(-15, 2, 0, 40, 4, 4, sand);
-    addWall(15, 2, 0, 40, 4, 4, sand);
-    addWallBox(-5, 2, -5, 2, 4, 8, sand);
-    addWallBox(5, 2, 5, 8, 4, 2, sand);
-    addWallBox(-8, 2, 8, 2, 4, 6, sand);
-    addWallBox(8, 2, -8, 6, 4, 2, sand);
-    addWallBox(0, 2, -15, 4, 4, 2, sand);
-    addWallBox(0, 2, 15, 4, 4, 2, sand);
-    addCrate(-5, 1, 5); addCrate(5, 1, -5); addCrate(0, 1, 10); addCrate(0, 1, -10);
-    addArch(0, 0, -10, 6, 4, sand); addArch(0, 0, 10, 6, 4, sand);
-    addSign(0, 8, -10, 'MID', '#ffb347');
-    console.log('✓ Mid added');
-  } catch(e) { console.error('✗ Mid fail:', e); }
+  // Мешки
+  var bags = [[20,20],[-20,-20],[35,35],[-35,-35],[50,-20],[-50,20],[20,-50],[-20,50],[60,60],[-60,-60]];
+  for (var i = 0; i < bags.length; i++) {
+    var b = new THREE.Mesh(new THREE.BoxGeometry(1, .4, .5), mL(0xb8a88a));
+    b.position.set(bags[i][0], .2, bags[i][1]); b.rotation.y = i * 0.7;
+    b.castShadow = b.receiveShadow = true; scene.add(b); obstacles.push(b);
+    colliders.push({ minX: bags[i][0] - .5, maxX: bags[i][0] + .5, minZ: bags[i][1] - .5, maxZ: bags[i][1] + .5 });
+  }
 
-  try {
-    addFloor(-10, .1, 20, 8, 20, conc);
-    addWall(-14, 2, 20, .5, 4, 20, sand);
-    addWall(-6, 2, 20, .5, 4, 20, sand);
-    addFloor(10, .1, -20, 8, 20, conc);
-    addWall(6, 2, -20, .5, 4, 20, sand);
-    addWall(14, 2, -20, .5, 4, 20, sand);
-    addFloor(-20, .1, 0, 10, 4, conc);
-    addWall(-20, 2, -2, 10, 4, .5, sand);
-    addWall(-20, 2, 2, 10, 4, .5, sand);
-    addFloor(20, .1, 0, 10, 4, conc);
-    addWall(20, 2, -2, 10, 4, .5, sand);
-    addWall(20, 2, 2, 10, 4, .5, sand);
-    addFloor(0, .1, -30, 4, 10, conc);
-    addWall(-2, 2, -30, .5, 4, 10, sand);
-    addWall(2, 2, -30, .5, 4, 10, sand);
-    addFloor(0, .1, 30, 4, 10, conc);
-    addWall(-2, 2, 30, .5, 4, 10, sand);
-    addWall(2, 2, 30, .5, 4, 10, sand);
-    console.log('✓ Tunnels added');
-  } catch(e) { console.error('✗ Tunnels fail:', e); }
+  // Фонари
+  var lamps = [[20,0,20],[-20,0,-20],[40,0,-20],[-40,0,20],[0,0,40],[0,0,-40],[60,0,0],[-60,0,0]];
+  for (var i = 0; i < lamps.length; i++) {
+    var lamp = new THREE.Group();
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 8), mL(0x555555)); pole.position.y = 2; pole.castShadow = true; lamp.add(pole);
+    var light = new THREE.Mesh(new THREE.SphereGeometry(.25, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffaa })); light.position.y = 4.2; lamp.add(light);
+    var pl = new THREE.PointLight(0xffffaa, 1, 15); pl.position.y = 4.2; lamp.add(pl);
+    lamp.position.set(lamps[i][0], lamps[i][1], lamps[i][2]); scene.add(lamp);
+  }
 
-  try {
-    addWall(-34, 2, 40, 2, 4, 30, sand);
-    addWall(-26, 2, 40, 2, 4, 30, sand);
-    for (var i = 0; i < 6; i++) {
-      var s = new THREE.Mesh(new THREE.BoxGeometry(6, .3, 1), conc);
-      s.position.set(-30, .15 + i * .3, 25 + i);
-      s.castShadow = s.receiveShadow = true; scene.add(s); obstacles.push(s);
-      colliders.push({ minX: -33, maxX: -27, minZ: 24.5 + i, maxZ: 25.5 + i });
-    }
-    addPipe(-32, 0, 30, 4); addArch(-30, 0, 20, 5, 4, sand);
-    addWallBox(-32, 2, 35, 2, 4, 4, sand); addCrate(-30, 1, 40);
-    console.log('✓ B tunnels added');
-  } catch(e) { console.error('✗ B tunnels fail:', e); }
-
-  try {
-    addWall(-72, 3, 60, 25, 6, 3, sand);
-    addWall(-48, 3, 60, 25, 6, 3, sand);
-    addWall(-60, 3, 72, 12, 6, 3, sand, true);
-    addBox(-65, .75, 65, 10, 1.5, 6, conc);
-    addCrate(-63, 2.5, 63); addCrate(-67, 2.5, 67); addCrate(-65, 3.5, 65);
-    addCar(-55, 0, 55, 0x4a6b8a); addBarrel(-70, .75, 55);
-    addWallBox(-65, 2, 55, 3, 4, 3, sand);
-    addWallBox(-55, 2, 65, 3, 4, 3, sand);
-    bombSites.B = { position: new THREE.Vector3(-60, 0, 60), radius: 8 };
-    var sb = new THREE.Mesh(new THREE.CircleGeometry(8, 20), new THREE.MeshBasicMaterial({ color: 0x4a90e2, transparent: true, opacity: .3 }));
-    sb.rotation.x = -Math.PI / 2; sb.position.set(-60, .02, 60); scene.add(sb);
-    addLetter('B', -60, 2, 68, 0x4a90e2); addSign(-60, 5, 72, 'SITE B', '#4a90e2');
-    addArch(-60, 0, 50, 5, 4, sand);
-    console.log('✓ B site added');
-  } catch(e) { console.error('✗ B site fail:', e); }
-
-  try {
-    addDoor(-15, 2, 20); addDoor(-15, 2, 22);
-    addWall(-20, 4, 15, 8, 2, sand); addWall(-10, 4, 15, 8, 2, sand);
-    addArch(-15, 0, 15, 4, 3, sand);
-    console.log('✓ Doors added');
-  } catch(e) { console.error('✗ Doors fail:', e); }
-
-  try {
-    addWallBox(-40, 2, -20, 2, 4, 12, sand);
-    addWallBox(40, 2, 20, 2, 4, 12, sand);
-    addWallBox(-40, 2, 20, 12, 4, 2, sand);
-    addWallBox(40, 2, -20, 12, 4, 2, sand);
-    addWallBox(0, 2, -50, 10, 4, 2, sand);
-    addWallBox(0, 2, 50, 10, 4, 2, sand);
-    addWallBox(-50, 2, 0, 2, 4, 10, sand);
-    addWallBox(50, 2, 0, 2, 4, 10, sand);
-    addCrate(-40, 1, -20); addCrate(40, 1, 20);
-    addBarrel(-40, .75, 20); addBarrel(40, .75, -20);
-    console.log('✓ Maze walls added');
-  } catch(e) { console.error('✗ Maze walls fail:', e); }
-
-  try {
-    for (var i = 0; i < 6; i++) {
-      var x = (Math.random() - .5) * 160;
-      var z = (Math.random() - .5) * 160;
-      if (Math.abs(x) < 30 && Math.abs(z) < 30) continue;
-      createPalm(x, z);
-    }
-    console.log('✓ Palms added');
-  } catch(e) { console.error('✗ Palms fail:', e); }
-
-  try {
-    for (var i = 0; i < 10; i++) {
-      var b = new THREE.Mesh(new THREE.BoxGeometry(1, .4, .5), mL(0xb8a88a));
-      var x = (Math.random() - .5) * 160;
-      var z = (Math.random() - .5) * 160;
-      if (Math.abs(x) < 30 && Math.abs(z) < 30) continue;
-      b.position.set(x, .2, z); b.rotation.y = Math.random() * 3;
-      b.castShadow = b.receiveShadow = true; scene.add(b); obstacles.push(b);
-      colliders.push({ minX: x - .5, maxX: x + .5, minZ: z - .5, maxZ: z + .5 });
-    }
-    console.log('✓ Sandbags added');
-  } catch(e) { console.error('✗ Sandbags fail:', e); }
-
-  try {
-    var positions = [[30,0,30],[-30,0,-30],[50,0,-30],[-50,0,30],[0,0,50],[0,0,-50]];
-    for (var i = 0; i < positions.length; i++) {
-      var lamp = new THREE.Group();
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 8), mL(0x555555));
-      pole.position.y = 2; pole.castShadow = true; lamp.add(pole);
-      var light = new THREE.Mesh(new THREE.SphereGeometry(.25, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffaa }));
-      light.position.y = 4.2; lamp.add(light);
-      var pl = new THREE.PointLight(0xffffaa, 1, 15); pl.position.y = 4.2; lamp.add(pl);
-      lamp.position.set(positions[i][0], positions[i][1], positions[i][2]);
-      scene.add(lamp);
-    }
-    console.log('✓ Lamps added');
-  } catch(e) { console.error('✗ Lamps fail:', e); }
-
-  console.log('=== BUILD COMPLETE ===');
-  console.log('Scene children:', scene.children.length);
-  console.log('Colliders:', colliders.length);
-  console.log('Obstacles:', obstacles.length);
-}
-
-function buildWeaponView() {
-  weapon = createWeaponModel(player.currentWeapon);
-  var skin = mS(0xd4a574, .8), cloth = mS(0x2c5f8d, .8);
-  var rH = new THREE.Mesh(new THREE.BoxGeometry(.09, .1, .14), skin); rH.position.set(0, -.16, .1); weapon.add(rH);
-  var rA = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .3), cloth); rA.position.set(0, -.2, .28); weapon.add(rA);
-  var lH = new THREE.Mesh(new THREE.BoxGeometry(.09, .1, .14), skin); lH.position.set(0, -.08, -.45); weapon.add(lH);
-  var lA = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .35), cloth); lA.position.set(0, -.1, -.6); lA.rotation.x = .4; weapon.add(lA);
-  muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({ color: 0xffff88, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  muzzleFlash.position.set(0, .04, -1); weapon.add(muzzleFlash);
-  weapon.position.set(.28, -.26, -.55);
+  console.log('=== BUILD DONE === colliders:', colliders.length, 'obstacles:', obstacles.length, 'children:', scene.children.length);
 }
 
 function createWeaponModel(name) {
@@ -702,9 +686,9 @@ function createWeaponModel(name) {
     var gr = new THREE.Mesh(new THREE.BoxGeometry(.06, .15, .08), wm); gr.position.set(0,-.1,.1); gr.rotation.x=-.2; g.add(gr);
   } else if (name === 'TWIN') {
     g.add(new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .35), gm));
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .35), gm).translateX(.12));
+    var m2 = new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .35), gm); m2.position.x = .12; g.add(m2);
     var gr = new THREE.Mesh(new THREE.BoxGeometry(.06, .15, .08), wm); gr.position.set(0,-.1,.1); g.add(gr);
-    var gr2 = gr.clone(); gr2.position.x = .12; g.add(gr2);
+    var gr2 = new THREE.Mesh(new THREE.BoxGeometry(.06, .15, .08), wm); gr2.position.set(.12,-.1,.1); g.add(gr2);
   } else if (name === 'MAGREV') {
     g.add(new THREE.Mesh(new THREE.BoxGeometry(.1, .12, .5), gm));
     var b = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .4, 8), gm); b.rotation.x=Math.PI/2; b.position.set(0,.04,-.45); g.add(b);
@@ -746,17 +730,25 @@ function createWeaponModel(name) {
   return g;
 }
 
+function buildWeaponView() {
+  weapon = createWeaponModel(player.currentWeapon);
+  var skin = mS(0xd4a574, .8), cloth = mS(0x2c5f8d, .8);
+  var rH = new THREE.Mesh(new THREE.BoxGeometry(.09, .1, .14), skin); rH.position.set(0, -.16, .1); weapon.add(rH);
+  var rA = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .3), cloth); rA.position.set(0, -.2, .28); weapon.add(rA);
+  var lH = new THREE.Mesh(new THREE.BoxGeometry(.09, .1, .14), skin); lH.position.set(0, -.08, -.45); weapon.add(lH);
+  var lA = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .35), cloth); lA.position.set(0, -.1, -.6); lA.rotation.x = .4; weapon.add(lA);
+  muzzleFlash = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({ color: 0xffff88, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  muzzleFlash.position.set(0, .04, -1); weapon.add(muzzleFlash);
+  weapon.position.set(.28, -.26, -.55);
+}
+
 function createPlayerModel(team, helmet, name) {
   var g = new THREE.Group();
   var bc = team === 'T' ? 0x8b4513 : 0x2c5f8d;
   var body = new THREE.Mesh(new THREE.BoxGeometry(.8, 1.2, .5), mL(bc)); body.position.y = .9; body.castShadow = true; g.add(body);
   var head = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 10), mL(0xd4a574)); head.position.y = 1.8; head.castShadow = true; g.add(head);
-  if (helmet) {
-    var hl = new THREE.Mesh(new THREE.SphereGeometry(.33, 10, 10, 0, Math.PI*2, 0, Math.PI/2), mS(0x2c5f8d, .5, .3)); hl.position.y = 1.85; g.add(hl);
-  } else {
-    var hat = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .1, 12), mL(0x5a2d0c)); hat.position.y = 2.05; g.add(hat);
-    var tp = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .2, 12), mL(0x5a2d0c)); tp.position.y = 2.15; g.add(tp);
-  }
+  if (helmet) { var hl = new THREE.Mesh(new THREE.SphereGeometry(.33, 10, 10, 0, Math.PI*2, 0, Math.PI/2), mS(0x2c5f8d, .5, .3)); hl.position.y = 1.85; g.add(hl); }
+  else { var hat = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .1, 12), mL(0x5a2d0c)); hat.position.y = 2.05; g.add(hat); var tp = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .2, 12), mL(0x5a2d0c)); tp.position.y = 2.15; g.add(tp); }
   var lm = mL(0x3a2418);
   var l1 = new THREE.Mesh(new THREE.BoxGeometry(.2, .6, .2), lm); l1.position.set(-.2, .3, 0); g.add(l1);
   var l2 = new THREE.Mesh(new THREE.BoxGeometry(.2, .6, .2), lm); l2.position.set(.2, .3, 0); g.add(l2);
@@ -772,8 +764,8 @@ function spawnBot(info) {
   var name = info ? info.name : 'BOT';
   var bot = createPlayerModel(team, helmet, name);
   var x, z;
-  if (team === 'T') { x = 55 + (Math.random() - .5) * 8; z = 55 + (Math.random() - .5) * 8; }
-  else { x = -55 + (Math.random() - .5) * 8; z = -55 + (Math.random() - .5) * 8; }
+  if (team === 'T') { x = 40 + (Math.random() - .5) * 6; z = 40 + (Math.random() - .5) * 6; }
+  else { x = -40 + (Math.random() - .5) * 6; z = -40 + (Math.random() - .5) * 6; }
   bot.position.set(x, 0, z);
   var wpn = createWeaponModel('RIFLE-7'); wpn.position.set(.3, 1.3, .4); wpn.scale.set(.7,.7,.7); bot.add(wpn);
   bot.userData.health = 100; bot.userData.speed = 2 + Math.random() * 2; bot.userData.lastAttack = 0;
@@ -781,6 +773,7 @@ function spawnBot(info) {
   bot.userData.kills = 0; bot.userData.deaths = 0; bot.userData.damage = 0; bot.userData.shots = 0; bot.userData.hits = 0;
   bot.userData.headshots = 0; bot.userData.defuseTimer = 0; bot.userData.visible = false; bot.userData.elo = info ? info.elo : 1000;
   bot.userData.weaponModel = wpn; bot.userData.weaponRecoil = 0; bot.userData.stuckTimer = 0;
+  bot.userData.lastX = x; bot.userData.lastZ = z;
   scene.add(bot); bots.push(bot);
 }
 
@@ -791,7 +784,7 @@ function buildLobbyPlayers() {
   var myElo = Storage.getElo();
   lobbyPlayers.push({ name: currentUser, team: 'CT', elo: myElo, me: true });
   var pool = BOT_NAMES.slice().sort(function(){ return Math.random() - .5; });
-  var need = gameMode === 'bots1' ? 1 : 10;
+  var need = gameMode === 'bots1' ? 1 : gameMode === 'bots2' ? 3 : 10;
   for (var i = 0; i < need; i++) {
     var t = i % 2 === 0 ? 'T' : 'CT';
     lobbyPlayers.push({ name: pool[i % pool.length] + '_' + Math.floor(Math.random() * 99), team: t, elo: Math.max(500, myElo + Math.floor((Math.random() - .5) * 600)), me: false });
@@ -799,46 +792,52 @@ function buildLobbyPlayers() {
   player.team = 'CT'; player.helmet = true;
 }
 
+function renderLobbyCards() {
+  var t = document.getElementById('lobbyTCards'), c = document.getElementById('lobbyCTCards');
+  if (!t || !c) return;
+  t.innerHTML = ''; c.innerHTML = '';
+  var ts = lobbyPlayers.filter(function(p){ return p.team === 'T'; });
+  var cs = lobbyPlayers.filter(function(p){ return p.team === 'CT'; });
+  while (ts.length < 5) ts.push({ name: 'Waiting...', team: 'T', elo: 0, me: false });
+  while (cs.length < 5) cs.push({ name: 'Waiting...', team: 'CT', elo: 0, me: false });
+  function card(p) { return '<div class="lobby-card ' + (p.me ? 'me' : '') + '"><div class="card-name">' + p.name + '</div><div class="card-elo">' + p.elo + '</div><div class="card-stats"><span>K/D: 0/0</span><span>LVL ' + Storage.level(p.elo) + '</span></div></div>'; }
+  t.innerHTML = ts.slice(0, 5).map(card).join('');
+  c.innerHTML = cs.slice(0, 5).map(card).join('');
+}
+
+/* ============ МЕНЮ ============ */
 window.selectMode = function(m, b) {
   gameMode = m;
   var btns = document.querySelectorAll('.mode-btn');
   for (var i = 0; i < btns.length; i++) btns[i].classList.remove('selected');
   b.classList.add('selected');
 };
-window.createRoom = async function() {
+window.createRoom = function() {
   currentRoomCode = Math.random().toString(36).substr(2, 6).toUpperCase();
-  await initNetwork(currentRoomCode);
-  buildLobbyPlayers();
-  document.getElementById('lobbyCode').textContent = currentRoomCode;
-  document.getElementById('lobbyMode').textContent = gameMode === 'bots1' ? 'DUEL 1v1' : gameMode === 'ffa' ? 'FFA' : 'BOMB 5v5';
-  renderLobbyCards();
+  document.getElementById('roomCodeDisplay').textContent = currentRoomCode;
   document.getElementById('menu').style.display = 'none';
-  document.getElementById('lobbyScreen').classList.add('show');
+  document.getElementById('roomSettings').classList.add('show');
   setStatus('Room: ' + currentRoomCode, '#0f0');
 };
-window.findMatch = async function() {
-  setStatus('Searching for match...', '#ff0');
+window.findMatch = function() {
   currentRoomCode = 'MATCH-' + Math.random().toString(36).substr(2, 4).toUpperCase();
-  await initNetwork(currentRoomCode);
+  isRanked = true;
+  roomSettings.mode = 'competitive';
+  roomSettings.bots = true;
   buildLobbyPlayers();
-  document.getElementById('lobbyCode').textContent = currentRoomCode;
-  document.getElementById('lobbyMode').textContent = gameMode === 'bots1' ? 'DUEL 1v1' : gameMode === 'ffa' ? 'FFA' : 'BOMB 5v5';
-  renderLobbyCards();
   document.getElementById('menu').style.display = 'none';
-  document.getElementById('lobbyScreen').classList.add('show');
-  setStatus('Match room: ' + currentRoomCode, '#0f0');
+  setStatus('Finding match...', '#ff0');
+  setTimeout(function(){ startGame(); tryLockPointer(); }, 1500);
 };
-window.joinRoom = async function() {
+window.joinRoom = function() {
   var id = document.getElementById('joinRoomId').value.trim().toUpperCase();
   if (!id) { setStatus('Enter room code', '#f00'); return; }
   currentRoomCode = id;
-  await initNetwork(id);
+  isRanked = false;
   buildLobbyPlayers();
-  document.getElementById('lobbyCode').textContent = currentRoomCode;
-  document.getElementById('lobbyMode').textContent = gameMode === 'bots1' ? 'DUEL 1v1' : gameMode === 'ffa' ? 'FFA' : 'BOMB 5v5';
-  renderLobbyCards();
   document.getElementById('menu').style.display = 'none';
-  document.getElementById('lobbyScreen').classList.add('show');
+  setStatus('Joined: ' + currentRoomCode, '#0f0');
+  setTimeout(function(){ startGame(); tryLockPointer(); }, 500);
 };
 window.copyRoomCode = function() {
   navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + currentRoomCode);
@@ -849,8 +848,27 @@ window.leaveLobby = function() {
   document.getElementById('lobbyScreen').classList.remove('show');
   document.getElementById('menu').style.display = 'flex';
 };
+window.openRoomSettings = function() {
+  document.getElementById('roomSettings').classList.add('show');
+};
+window.closeRoomSettings = function() {
+  document.getElementById('roomSettings').classList.remove('show');
+};
+window.startRoom = function() {
+  roomSettings.mode = document.getElementById('roomMode').value;
+  roomSettings.bots = document.getElementById('roomBots').checked;
+  isRanked = false;
+  if (roomSettings.mode === 'duel') gameMode = 'bots1';
+  else if (roomSettings.mode === 'partners') gameMode = 'bots2';
+  else gameMode = 'bots5';
+  buildLobbyPlayers();
+  document.getElementById('roomSettings').classList.remove('show');
+  document.getElementById('lobbyScreen').classList.remove('show');
+  startGame();
+  tryLockPointer();
+};
 window.quickStart = function() {
-  currentRoomCode = 'QUICK'; buildLobbyPlayers(); startGame();
+  currentRoomCode = 'QUICK'; isRanked = true; buildLobbyPlayers(); startGame();
   tryLockPointer();
 };
 window.startGameFromLobby = function() {
@@ -862,6 +880,7 @@ function updateProfile() {
   var elo = Storage.getElo();
   document.getElementById('profElo').textContent = elo;
   document.getElementById('profLvl').textContent = Storage.level(elo) + ' / 10';
+  document.getElementById('profMatches').textContent = Storage.getMatches() + '/10';
 }
 document.getElementById('nickInput').addEventListener('change', function() {
   var n = this.value.trim();
@@ -871,7 +890,7 @@ document.getElementById('nickInput').addEventListener('change', function() {
 /* ============ INPUT ============ */
 function onMouseMove(e) {
   if (buyMenuOpen) { buyHoverDetect(e); return; }
-  if (!gameActive || paused) return;
+  if (!gameActive || paused || spectatorMode) return;
   euler.setFromQuaternion(camera.quaternion);
   euler.y -= e.movementX * .002 * mouseSensitivity;
   euler.x -= e.movementY * .002 * mouseSensitivity;
@@ -880,11 +899,11 @@ function onMouseMove(e) {
 }
 function onMouseDown(e) {
   if (buyMenuOpen) { handleBuyClick(e); return; }
-  if (!gameActive || paused) return;
+  if (!gameActive || paused || spectatorMode) return;
   if (e.button === 0) { mouseDown = true; shoot(); }
 }
 function onWheel(e) {
-  if (!gameActive || paused || buyMenuOpen) return;
+  if (!gameActive || paused || buyMenuOpen || spectatorMode) return;
   var now = Date.now(); if (now - lastWheelTime < 200) return; lastWheelTime = now;
   var weapons = player.inventory.filter(function(w){ return WEAPONS[w] && WEAPONS[w].type !== 'grenade'; });
   if (!weapons.length) return;
@@ -894,13 +913,13 @@ function onWheel(e) {
 }
 function onKeyDown(e) {
   if (!gameActive) return;
+  if (spectatorMode) {
+    if (e.code === 'Space') { nextSpectatorTarget(); e.preventDefault(); }
+    return;
+  }
   if (e.code === 'Tab') { e.preventDefault(); if (!tabHeld) { tabHeld = true; showTabBoard(); } }
   if (e.code === 'Escape') {
-    if (buyMenuOpen) {
-      if (buyLevel === 'items') { buyLevel = 'cat'; buyHover = -1; drawBuyMenu(); }
-      else toggleBuyMenu();
-      return;
-    }
+    if (buyMenuOpen) { if (buyLevel === 'items') { buyLevel = 'cat'; buyHover = -1; drawBuyMenu(); } else toggleBuyMenu(); return; }
     if (paused) { resumeGame(); return; }
     togglePause(); return;
   }
@@ -940,10 +959,7 @@ function switchWeapon(i) {
   var weapons = player.inventory.filter(function(w){ return WEAPONS[w] && WEAPONS[w].type !== 'grenade'; });
   if (weapons[i]) { switchWeaponAnim(weapons[i]); weaponSlotIndex = i; }
 }
-function switchWeaponAnim(newWeapon) {
-  if (newWeapon === player.currentWeapon) return;
-  switchAnim = 0; player.currentWeapon = newWeapon; updateHUD();
-}
+function switchWeaponAnim(newWeapon) { if (newWeapon === player.currentWeapon) return; switchAnim = 0; player.currentWeapon = newWeapon; buildWeaponView(); camera.add(weapon); updateHUD(); }
 function dropWeapon() {
   var w = player.currentWeapon;
   if (!WEAPONS[w] || WEAPONS[w].type === 'grenade') return;
@@ -951,11 +967,8 @@ function dropWeapon() {
   player.inventory.splice(idx, 1); delete player.weapons[w];
   var weapons = player.inventory.filter(function(inv){ return WEAPONS[inv] && WEAPONS[inv].type !== 'grenade'; });
   if (weapons.length > 0) player.currentWeapon = weapons[0];
-  else {
-    player.currentWeapon = 'PISTOL';
-    if (player.inventory.indexOf('PISTOL') === -1) { player.inventory.push('PISTOL'); player.weapons['PISTOL'] = { ammo: WEAPONS['PISTOL'].magSize, reserve: WEAPONS['PISTOL'].reserve }; }
-  }
-  weaponSlotIndex = 0; updateHUD();
+  else { player.currentWeapon = 'PISTOL'; if (player.inventory.indexOf('PISTOL') === -1) { player.inventory.push('PISTOL'); player.weapons['PISTOL'] = { ammo: WEAPONS['PISTOL'].magSize, reserve: WEAPONS['PISTOL'].reserve }; } }
+  weaponSlotIndex = 0; buildWeaponView(); camera.add(weapon); updateHUD();
 }
 function togglePause() {
   paused = !paused;
@@ -971,20 +984,10 @@ function showTabBoard() { document.getElementById('tabBoard').classList.add('sho
 function hideTabBoard() { document.getElementById('tabBoard').classList.remove('show'); }
 function updateTabBoard() {
   var body = document.getElementById('tabBody'), h = '', rows = [];
-  rows.push({ name: currentUser, team: player.team, me: true, elo: Storage.getElo(), k: player.kills, d: player.deaths, dmg: player.stats.damage, hs: player.stats.shots > 0 ? Math.round(player.stats.headshots / player.stats.shots * 100) : 0 });
-  for (var i = 0; i < bots.length; i++) {
-    var s = bots[i].userData;
-    rows.push({ name: s.name, team: s.team, me: false, elo: s.elo, k: s.kills || 0, d: s.deaths || 0, dmg: s.damage || 0, hs: s.shots > 0 ? Math.round(s.headshots / s.shots * 100) : 0 });
-  }
-  for (var pid in remotePlayers) {
-    var r = remotePlayers[pid];
-    rows.push({ name: 'PLAYER', team: r.team, me: false, elo: 1000, k: r.stats.kills || 0, d: r.stats.deaths || 0, dmg: r.stats.damage || 0, hs: r.stats.shots > 0 ? Math.round(r.stats.headshots / r.stats.shots * 100) : 0 });
-  }
+  rows.push({ name: currentUser, team: player.team, me: true, elo: Storage.getElo(), k: player.kills, d: player.deaths, dmg: player.stats.damage, hs: player.stats.shots > 0 ? Math.round(player.stats.headshots / player.stats.shots * 100) : 0, awp: player.stats.awpKills || 0 });
+  for (var i = 0; i < bots.length; i++) { var s = bots[i].userData; rows.push({ name: s.name, team: s.team, me: false, elo: s.elo, k: s.kills || 0, d: s.deaths || 0, dmg: s.damage || 0, hs: s.shots > 0 ? Math.round(s.headshots / s.shots * 100) : 0, awp: s.awpKills || 0 }); }
   rows.sort(function(a, b){ return b.k - a.k; });
-  for (var i = 0; i < rows.length; i++) {
-    var r = rows[i];
-    h += '<tr class="' + (r.me ? 'me' : '') + '"><td>' + r.name + '</td><td class="' + (r.team === 'T' ? 'team-t' : 'team-ct') + '">' + r.team + '</td><td>' + r.elo + '</td><td>' + r.k + '</td><td>' + r.d + '</td><td>' + r.dmg + '</td><td class="hs">' + r.hs + '%</td></tr>';
-  }
+  for (var i = 0; i < rows.length; i++) { var r = rows[i]; h += '<tr class="' + (r.me ? 'me' : '') + '"><td>' + r.name + '</td><td class="' + (r.team === 'T' ? 'team-t' : 'team-ct') + '">' + r.team + '</td><td>' + r.elo + '</td><td>' + r.k + '</td><td>' + r.d + '</td><td>' + r.dmg + '</td><td class="hs">' + r.hs + '%</td><td>' + r.awp + '</td></tr>'; }
   body.innerHTML = h;
 }
 
@@ -1063,12 +1066,8 @@ function buyHoverDetect(e) {
   var h = -1;
   if (d > 100 && d < 280) {
     var a = Math.atan2(y, x) + Math.PI/2;
-    if (buyLevel === 'cat') {
-      h = Math.floor(((a + Math.PI*2) % (Math.PI*2)) / (Math.PI*2/buyCategories.length)) % buyCategories.length;
-    } else {
-      var items = buyCategoryItems[buyCategories[buySelected]];
-      h = Math.floor(((a + Math.PI*2) % (Math.PI*2)) / (Math.PI*2/items.length)) % items.length;
-    }
+    if (buyLevel === 'cat') h = Math.floor(((a + Math.PI*2) % (Math.PI*2)) / (Math.PI*2/buyCategories.length)) % buyCategories.length;
+    else { var items = buyCategoryItems[buyCategories[buySelected]]; h = Math.floor(((a + Math.PI*2) % (Math.PI*2)) / (Math.PI*2/items.length)) % items.length; }
   }
   if (h !== buyHover) {
     buyHover = h; drawBuyMenu();
@@ -1087,13 +1086,8 @@ function handleBuyClick(e) {
   var x = e.clientX - rect.left - 350, y = e.clientY - rect.top - 350;
   var d = Math.sqrt(x*x + y*y);
   if (d > 280) { toggleBuyMenu(); return; }
-  if (buyLevel === 'cat') {
-    if (d < 70) return;
-    if (buyHover >= 0) { buySelected = buyHover; buyLevel = 'items'; buyHover = -1; drawBuyMenu(); }
-  } else {
-    if (d < 70) { buyLevel = 'cat'; buyHover = -1; drawBuyMenu(); return; }
-    if (buyHover >= 0) buyItem(buyCategoryItems[buyCategories[buySelected]][buyHover]);
-  }
+  if (buyLevel === 'cat') { if (d < 70) return; if (buyHover >= 0) { buySelected = buyHover; buyLevel = 'items'; buyHover = -1; drawBuyMenu(); } }
+  else { if (d < 70) { buyLevel = 'cat'; buyHover = -1; drawBuyMenu(); return; } if (buyHover >= 0) buyItem(buyCategoryItems[buyCategories[buySelected]][buyHover]); }
 }
 function buyItem(name) {
   var w = WEAPONS[name]; if (!w) return;
@@ -1101,13 +1095,12 @@ function buyItem(name) {
   if (w.type === 'pistol') {
     for (var i = player.inventory.length - 1; i >= 0; i--) { if (WEAPONS[player.inventory[i]] && WEAPONS[player.inventory[i]].type === 'pistol') { player.inventory.splice(i, 1); delete player.weapons[player.inventory[i]]; } }
     player.inventory.push(name); player.weapons[name] = { ammo: w.magSize, reserve: w.reserve }; player.currentWeapon = name;
-  } else if (w.type === 'grenade') {
-    if (player.inventory.indexOf(name) === -1) player.inventory.push(name);
-  } else {
+  } else if (w.type === 'grenade') { if (player.inventory.indexOf(name) === -1) player.inventory.push(name); }
+  else {
     for (var i = player.inventory.length - 1; i >= 0; i--) { if (WEAPONS[player.inventory[i]] && WEAPONS[player.inventory[i]].type !== 'pistol' && WEAPONS[player.inventory[i]].type !== 'grenade') { player.inventory.splice(i, 1); delete player.weapons[player.inventory[i]]; } }
     player.inventory.push(name); player.weapons[name] = { ammo: w.magSize, reserve: w.reserve }; player.currentWeapon = name;
   }
-  player.money -= w.price; updateHUD();
+  player.money -= w.price; buildWeaponView(); camera.add(weapon); updateHUD();
   buyLevel = 'cat'; buyHover = -1; drawBuyMenu();
 }
 
@@ -1120,7 +1113,7 @@ function calcDamage(w, isHead, target) {
   return Math.round(d);
 }
 function shoot() {
-  if (!player.alive || buyMenuOpen || paused) return;
+  if (!player.alive || buyMenuOpen || paused || spectatorMode) return;
   if (roundState.inFreeze) return;
   var w = WEAPONS[player.currentWeapon]; if (!w) return;
   if (w.type === 'grenade') { throwGrenade(w); return; }
@@ -1146,36 +1139,18 @@ function shoot() {
       var isHead = hits[0].object === bot.userData.head;
       var dmg = calcDamage(w, isHead, bot.userData);
       player.stats.hits++; if (isHead) player.stats.headshots++; player.stats.damage += dmg;
+      if (player.currentWeapon === 'SNIPER-M' && isHead) player.stats.awpKills = (player.stats.awpKills || 0) + 1;
       createHitEffect(hits[0].point, isHead ? 0xffff00 : 0xff0000); showHitmarker();
+      // Эффект хедшота со шлемом
+      if (isHead && bot.userData.helmet) playHelmetSound();
       bot.userData.health -= dmg;
       if (bot.userData.weaponModel) bot.userData.weaponRecoil = 1;
       if (bot.userData.health <= 0) {
         bot.userData.alive = false; bot.visible = false; bot.userData.deaths++;
         player.kills++; player.score += isHead ? 200 : 100;
         addKillFeedEntry({ name: currentUser, team: player.team }, { name: bot.userData.name, team: bot.userData.team }, player.currentWeapon);
-        (function(b){ setTimeout(function(){ if (gameActive) { var idx = bots.indexOf(b); if (idx >= 0) { scene.remove(b); bots.splice(idx, 1); spawnBot({ team: b.userData.team, name: b.userData.name, elo: b.userData.elo }); updatePlayersList(); } } }, 5000); })(bot);
+        (function(b){ setTimeout(function(){ if (gameActive && roomSettings.bots) { var idx = bots.indexOf(b); if (idx >= 0) { scene.remove(b); bots.splice(idx, 1); spawnBot({ team: b.userData.team, name: b.userData.name, elo: b.userData.elo }); updatePlayersList(); } } }, 5000); })(bot);
       }
-      updateHUD(); updatePlayersList(); return;
-    }
-  }
-  for (var pid in remotePlayers) {
-    var rp = remotePlayers[pid];
-    if (!rp.alive || rp.team === player.team) continue;
-    var hits = ray.intersectObjects(rp.model.children, true);
-    if (hits.length && hits[0].distance < 150) {
-      var isHead = hits[0].object === rp.model.userData.head;
-      var dmg = calcDamage(w, isHead, rp);
-      player.stats.hits++; if (isHead) player.stats.headshots++; player.stats.damage += dmg;
-      createHitEffect(hits[0].point, isHead ? 0xffff00 : 0xff0000); showHitmarker();
-      rp.health -= dmg;
-      if (rp.weaponModel) rp.weaponRecoil = 1;
-      if (rp.health <= 0) {
-        rp.alive = false; rp.model.visible = false; player.kills++;
-        addKillFeedEntry({ name: currentUser, team: player.team }, { name: 'PLAYER', team: rp.team }, player.currentWeapon);
-        if (net) { try { var kl = net.makeAction('kill'); kl[0]({ k: myId, kn: currentUser, kt: player.team, v: pid, vn: 'PLAYER', vt: rp.team, w: player.currentWeapon, h: isHead }); } catch(e){} }
-        (function(r){ setTimeout(function(){ r.alive = true; r.health = 100; r.model.visible = true; updatePlayersList(); }, 5000); })(rp);
-      }
-      if (net) { try { var ht = net.makeAction('hit'); ht[0]({ t: pid, d: dmg }); } catch(e){} }
       updateHUD(); updatePlayersList(); return;
     }
   }
@@ -1199,7 +1174,7 @@ function showExplosionDamage() {
   setTimeout(function(){ d.style.opacity = '0'; setTimeout(function(){ d.style.background = ''; }, 300); }, 500);
 }
 function createHitEffect(pos, c) {
-  if (particles.length > 120) return;
+  if (particles.length > 200) return;
   for (var i = 0; i < 6; i++) {
     var p = new THREE.Mesh(new THREE.SphereGeometry(.05, 4, 4), new THREE.MeshBasicMaterial({ color: c }));
     p.position.copy(pos);
@@ -1228,28 +1203,13 @@ function updateHUD() {
 function updatePlayersList() {
   var c = document.getElementById('playersListContent'); if (!c) return;
   var h = '<div class="player-entry me" style="color:' + (player.team === 'T' ? '#ff6b35' : '#4a90e2') + '"><span>' + currentUser + ' [' + player.team + ']</span><span>' + Math.max(0, Math.floor(player.health)) + ' | ' + player.kills + '/' + player.deaths + '</span></div>';
-  for (var i = 0; i < bots.length; i++) {
-    var b = bots[i];
-    h += '<div class="player-entry ' + (b.userData.alive !== false ? '' : 'dead') + '" style="color:' + (b.userData.team === 'T' ? '#ff6b35' : '#4a90e2') + '"><span>' + b.userData.name + ' [' + b.userData.team + ']</span><span>' + Math.max(0, Math.floor(b.userData.health)) + '</span></div>';
-  }
-  for (var pid in remotePlayers) {
-    var r = remotePlayers[pid];
-    h += '<div class="player-entry ' + (r.alive ? '' : 'dead') + '" style="color:' + (r.team === 'T' ? '#ff6b35' : '#4a90e2') + '"><span>PLAYER [' + r.team + ']</span><span>' + Math.max(0, Math.floor(r.health)) + '</span></div>';
-  }
+  for (var i = 0; i < bots.length; i++) { var b = bots[i]; h += '<div class="player-entry ' + (b.userData.alive !== false ? '' : 'dead') + '" style="color:' + (b.userData.team === 'T' ? '#ff6b35' : '#4a90e2') + '"><span>' + b.userData.name + ' [' + b.userData.team + ']</span><span>' + Math.max(0, Math.floor(b.userData.health)) + '</span></div>'; }
   c.innerHTML = h;
 }
 function addKillFeedEntry(k, v, w) {
   var f = document.getElementById('killFeed'), e = document.createElement('div'); e.className = 'kill-entry';
   e.innerHTML = '<span style="color:' + (k.team === 'T' ? '#ff6b35' : '#4a90e2') + '">' + k.name + '</span> <span style="color:#ffb347">[' + w + ']</span> <span style="color:' + (v.team === 'T' ? '#ff6b35' : '#4a90e2') + '">' + v.name + '</span>';
   f.appendChild(e); setTimeout(function(){ if (e.parentNode) e.parentNode.removeChild(e); }, 4000);
-}
-function addChatMsg(nick, team, text, isSystem) {
-  var box = document.getElementById('chatBox');
-  var div = document.createElement('div');
-  div.className = 'chat-msg' + (team ? ' ' + team.toLowerCase() : '') + (isSystem ? ' system' : '');
-  div.innerHTML = isSystem ? text : '<span class="nick">[' + (team||'') + '] ' + nick + ':</span> ' + text;
-  box.appendChild(div);
-  while (box.children.length > 20) box.removeChild(box.firstChild);
 }
 
 /* ============ BOMB ============ */
@@ -1264,7 +1224,7 @@ function plantBomb(pos) {
 function defuseBomb() {
   if (!bomb.planted) return;
   bomb.planted = false; document.getElementById('bombStatus').style.display = 'none';
-  if (bomb.marker) { scene.remove(bomb.marker); }
+  if (bomb.marker) { scene.remove(bomb.marker); bomb.marker = null; }
   endRound('CT', 'BOMB DEFUSED');
 }
 function explodeBomb() {
@@ -1287,7 +1247,7 @@ function explodeBomb() {
   for (var i = 0; i < 80; i++) {
     var p = new THREE.Mesh(new THREE.SphereGeometry(.08, 4, 4), new THREE.MeshBasicMaterial({ color: 0xffff00 }));
     p.position.copy(bp); p.position.y += .5;
-    p.userData = { velocity: new THREE.Vector3((Math.random()-.5)*30, Math.random()*20+10, (Math.random()-.5)*30), life: 1.5, isSpark: true };
+    p.userData = { velocity: new THREE.Vector3((Math.random()-.5)*30, Math.random()*20+10, (Math.random()-.5)*30), life: 1.5 };
     scene.add(p); particles.push(p);
   }
   for (var i = 0; i < 60; i++) {
@@ -1297,10 +1257,8 @@ function explodeBomb() {
     scene.add(p); particles.push(p);
   }
   var shockwave = new THREE.Mesh(new THREE.RingGeometry(.5, 1, 32), new THREE.MeshBasicMaterial({ color: 0xff8800, transparent: true, opacity: .8, side: THREE.DoubleSide }));
-  shockwave.rotation.x = -Math.PI / 2;
-  shockwave.position.copy(bp); shockwave.position.y = .1;
-  scene.add(shockwave);
-  particles.push({ mesh: shockwave, userData: { life: 1, isShockwave: true, scale: 1 } });
+  shockwave.rotation.x = -Math.PI / 2; shockwave.position.copy(bp); shockwave.position.y = .1; scene.add(shockwave);
+  particles.push({ mesh: shockwave, position: shockwave.position, userData: { life: 1, isShockwave: true, scale: 1 } });
   var dP = camera.position.distanceTo(bp);
   if (dP < BOMB_RADIUS) {
     var wall = checkWallBetween(camera.position, bp);
@@ -1308,7 +1266,7 @@ function explodeBomb() {
     if (wall) dmg = Math.round(dmg*.3);
     if (player.helmet) dmg = Math.round(dmg*.9);
     player.health -= dmg; showExplosionDamage(); shakeCamera(1.5, .5);
-    if (player.health <= 0) { player.alive = false; player.deaths++; }
+    if (player.health <= 0) { player.alive = false; player.deaths++; enterSpectatorMode(); }
     updateHUD();
   }
   for (var i = 0; i < bots.length; i++) {
@@ -1322,7 +1280,7 @@ function explodeBomb() {
       bot.userData.health -= dmg;
       if (bot.userData.health <= 0) {
         bot.userData.alive = false; bot.visible = false; bot.userData.deaths++;
-        (function(b){ setTimeout(function(){ if (gameActive) { var idx = bots.indexOf(b); if (idx >= 0) { scene.remove(b); bots.splice(idx, 1); spawnBot({ team: b.userData.team, name: b.userData.name, elo: b.userData.elo }); updatePlayersList(); } } }, 5000); })(bot);
+        (function(b){ setTimeout(function(){ if (gameActive && roomSettings.bots) { var idx = bots.indexOf(b); if (idx >= 0) { scene.remove(b); bots.splice(idx, 1); spawnBot({ team: b.userData.team, name: b.userData.name, elo: b.userData.elo }); updatePlayersList(); } } }, 5000); })(bot);
       }
     }
   }
@@ -1338,7 +1296,7 @@ function checkWallBetween(p1, p2) {
   return ray.intersectObjects(obstacles).length > 0;
 }
 function interactBomb() {
-  if (!roundState.active || paused) return;
+  if (!roundState.active || paused || spectatorMode) return;
   if (player.team === 'T' && !bomb.planted) {
     var dA = camera.position.distanceTo(bombSites.A.position), dB = camera.position.distanceTo(bombSites.B.position);
     if (dA < 8 || dB < 8) { isPlanting = true; plantStart = Date.now(); }
@@ -1348,12 +1306,53 @@ function interactBomb() {
   }
 }
 
+/* ============ SPECTATOR ============ */
+function enterSpectatorMode() {
+  spectatorMode = true;
+  spectatorIndex = 0;
+  document.getElementById('spectatorOverlay').classList.add('show');
+  document.body.classList.remove('playing');
+  if (document.pointerLockElement) document.exitPointerLock();
+  updateSpectatorTarget();
+}
+function exitSpectatorMode() {
+  spectatorMode = false;
+  document.getElementById('spectatorOverlay').classList.remove('show');
+  document.body.classList.add('playing');
+  tryLockPointer();
+}
+function nextSpectatorTarget() {
+  var allies = [];
+  for (var i = 0; i < bots.length; i++) if (bots[i].userData.alive && bots[i].userData.team === player.team) allies.push(bots[i]);
+  if (allies.length === 0) return;
+  spectatorIndex = (spectatorIndex + 1) % allies.length;
+  updateSpectatorTarget();
+}
+function updateSpectatorTarget() {
+  var allies = [];
+  for (var i = 0; i < bots.length; i++) if (bots[i].userData.alive && bots[i].userData.team === player.team) allies.push(bots[i]);
+  if (allies.length === 0) { document.getElementById('spectatorName').textContent = 'No allies alive'; return; }
+  var target = allies[spectatorIndex % allies.length];
+  var name = target.userData ? target.userData.name : 'PLAYER';
+  document.getElementById('spectatorName').textContent = 'Watching: ' + name;
+}
+
 /* ============ ROUND ============ */
-function die(killerTeam, weaponName) { player.alive = false; player.deaths++; addKillFeedEntry({ name: 'BOT', team: killerTeam }, { name: currentUser, team: player.team }, weaponName); }
-function respawn() { player.health = 100; player.alive = true; camera.position.set(spawnPoint.x, 1.7, spawnPoint.z); baseCamPos.copy(camera.position); updateHUD(); }
-function countAlive(team) { var c = 0; if (player.team === team && player.alive) c++; for (var i = 0; i < bots.length; i++) if (bots[i].userData.team === team && bots[i].userData.alive !== false) c++; for (var pid in remotePlayers) if (remotePlayers[pid].team === team && remotePlayers[pid].alive) c++; return c; }
+function die(killerTeam, weaponName) {
+  player.alive = false; player.deaths++;
+  addKillFeedEntry({ name: 'BOT', team: killerTeam }, { name: currentUser, team: player.team }, weaponName);
+  // Потеря вещей — оставляем только нож (нет в инвентаре) и стартовый пистолет
+  player.inventory = ['PISTOL'];
+  player.weapons = { 'PISTOL': { ammo: WEAPONS['PISTOL'].magSize, reserve: WEAPONS['PISTOL'].reserve } };
+  player.currentWeapon = 'PISTOL';
+  weaponSlotIndex = 0;
+  buildWeaponView(); camera.add(weapon);
+  enterSpectatorMode();
+  updateHUD();
+}
+function countAlive(team) { var c = 0; if (player.team === team && player.alive) c++; for (var i = 0; i < bots.length; i++) if (bots[i].userData.team === team && bots[i].userData.alive !== false) c++; return c; }
 function updateRoundState(delta) {
-  if (gameMode !== 'bots5') return;
+  if (gameMode !== 'bots5' && gameMode !== 'bots2') return;
   var rt = document.getElementById('roundTimer'), bs = document.getElementById('bombStatus'), bi = document.getElementById('bombIcon');
   if (roundState.inFreeze) {
     roundState.freezeTime -= delta; rt.textContent = fmt(roundState.freezeTime); bs.style.display = 'none';
@@ -1371,7 +1370,7 @@ function updateRoundState(delta) {
     if (countAlive('CT') === 0 && !bomb.planted) { endRound('T', 'ELIMINATION'); return; }
   }
   var sb = document.getElementById('scoreboard');
-  if (gameMode === 'bots5') { sb.style.display = 'flex'; document.getElementById('scoreT').textContent = roundState.scoreT; document.getElementById('scoreCT').textContent = roundState.scoreCT; }
+  if (gameMode === 'bots5' || gameMode === 'bots2') { sb.style.display = 'flex'; document.getElementById('scoreT').textContent = roundState.scoreT; document.getElementById('scoreCT').textContent = roundState.scoreCT; }
 }
 function endRound(winner, reason) {
   roundState.active = false; roundState.inFreeze = false;
@@ -1382,46 +1381,60 @@ function endRound(winner, reason) {
   el.style.display = 'flex'; setTimeout(function(){ el.style.display = 'none'; }, 3000);
   if (roundState.scoreT >= 13 || roundState.scoreCT >= 13) { setTimeout(function(){ showMatchEnd(roundState.scoreT >= 13 ? 'T' : 'CT'); }, 3500); return; }
   roundState.round++;
-  if (roundState.round === 13 && !roundState.halfReached) { roundState.halfReached = true; player.team = player.team === 'T' ? 'CT' : 'T'; player.helmet = player.team === 'CT'; spawnPoint = player.team === 'T' ? { x: 55, z: 55 } : { x: -55, z: -55 }; }
+  if (roundState.round === 13 && !roundState.halfReached) { roundState.halfReached = true; player.team = player.team === 'T' ? 'CT' : 'T'; player.helmet = player.team === 'CT'; }
   setTimeout(function(){ if (gameActive) startNewRound(); }, 3000);
 }
 function startNewRound() {
   roundState.active = false; roundState.inFreeze = true; roundState.freezeTime = 10; roundState.timeLeft = 105;
   player.health = 100; player.alive = true; player.money += 300;
-  spawnPoint = player.team === 'T' ? { x: 55, z: 55 } : { x: -55, z: -55 };
-  var sx = spawnPoint.x, sz = spawnPoint.z;
-  var attempts = 0;
-  while (collides(sx, sz) && attempts < 20) {
-    sx += (Math.random() - .5) * 4;
-    sz += (Math.random() - .5) * 4;
-    attempts++;
-  }
+  spawnPoint = player.team === 'T' ? { x: 40, z: 40 } : { x: -40, z: -40 };
+  var sx = spawnPoint.x, sz = spawnPoint.z, attempts = 0;
+  while (collides(sx, sz) && attempts < 30) { sx += (Math.random() - .5) * 4; sz += (Math.random() - .5) * 4; attempts++; }
   camera.position.set(sx, 1.7, sz); baseCamPos.copy(camera.position);
-  console.log('Player spawned at:', sx, sz, 'Collides:', collides(sx, sz));
-  for (var w in player.weapons) { player.weapons[w].ammo = WEAPONS[w].magSize; player.weapons[w].reserve = WEAPONS[w].reserve; }
+  // Восстановление инвентаря (нож + стартовый пистолет)
+  if (!player.inventory.includes('PISTOL')) { player.inventory.push('PISTOL'); }
+  player.weapons['PISTOL'] = { ammo: WEAPONS['PISTOL'].magSize, reserve: WEAPONS['PISTOL'].reserve };
+  player.currentWeapon = 'PISTOL';
+  weaponSlotIndex = 0;
+  buildWeaponView(); camera.add(weapon);
+  if (spectatorMode) exitSpectatorMode();
   for (var i = 0; i < bots.length; i++) scene.remove(bots[i]); bots = [];
-  var others = lobbyPlayers.filter(function(p){ return !p.me; });
-  if (others.length === 0) { var n = gameMode === 'bots5' ? 10 : gameMode === 'bots1' ? 1 : 6; for (var i = 0; i < n; i++) spawnBot(); }
-  else for (var i = 0; i < others.length; i++) spawnBot(others[i]);
-  console.log('Bots spawned:', bots.length);
+  if (roomSettings.bots) {
+    var others = lobbyPlayers.filter(function(p){ return !p.me; });
+    if (others.length === 0) { var n = gameMode === 'bots5' ? 10 : gameMode === 'bots2' ? 3 : 1; for (var i = 0; i < n; i++) spawnBot(); }
+    else for (var i = 0; i < others.length; i++) spawnBot(others[i]);
+  }
   if (bomb.marker) { scene.remove(bomb.marker); bomb.marker = null; }
   bomb = { planted: false, position: null, timer: 40, marker: null };
   document.getElementById('bombStatus').style.display = 'none';
   updateHUD(); updatePlayersList();
 }
 function showMatchEnd(winTeam) {
-  var won = winTeam === player.team, my = Storage.getElo();
-  var opps = lobbyPlayers.filter(function(p){ return !p.me; });
-  var oppAvg = opps.length ? opps.reduce(function(s, p){ return s + p.elo; }, 0) / opps.length : 1000;
-  var ch = Storage.calc(my, oppAvg, won);
-  Storage.setElo(Math.max(100, my + ch)); Storage.addKills(player.kills); Storage.addDeaths(player.deaths);
-  var el = document.getElementById('matchEnd'); el.className = won ? 'win' : 'lose';
-  document.getElementById('matchEndTitle').textContent = won ? 'VICTORY' : 'DEFEAT';
-  var ce = document.getElementById('eloChange');
-  ce.textContent = (ch >= 0 ? '+' : '') + ch + ' ELO';
-  ce.className = 'elo-change ' + (ch >= 0 ? 'positive' : 'negative');
-  document.getElementById('newRating').textContent = my + ch;
-  el.style.display = 'flex'; gameActive = false;
+  var won = winTeam === player.team;
+  if (isRanked && Storage.getMatches() >= 10) {
+    var my = Storage.getElo();
+    var opps = lobbyPlayers.filter(function(p){ return !p.me; });
+    var oppAvg = opps.length ? opps.reduce(function(s, p){ return s + p.elo; }, 0) / opps.length : 1000;
+    var ch = Storage.calc(my, oppAvg, won);
+    Storage.setElo(Math.max(100, my + ch));
+    var el = document.getElementById('matchEnd'); el.className = won ? 'win' : 'lose';
+    document.getElementById('matchEndTitle').textContent = won ? 'VICTORY' : 'DEFEAT';
+    var ce = document.getElementById('eloChange');
+    ce.textContent = (ch >= 0 ? '+' : '') + ch + ' ELO';
+    ce.className = 'elo-change ' + (ch >= 0 ? 'positive' : 'negative');
+    document.getElementById('newRating').textContent = my + ch;
+    el.style.display = 'flex';
+  } else {
+    var el = document.getElementById('matchEnd'); el.className = won ? 'win' : 'lose';
+    document.getElementById('matchEndTitle').textContent = won ? 'VICTORY (UNRANKED)' : 'DEFEAT (UNRANKED)';
+    document.getElementById('eloChange').textContent = isRanked ? (10 - Storage.getMatches()) + ' matches to ranked' : 'Custom room - no ELO';
+    document.getElementById('newRating').textContent = Storage.getElo();
+    el.style.display = 'flex';
+  }
+  Storage.addMatch();
+  Storage.addKills(player.kills);
+  Storage.addDeaths(player.deaths);
+  gameActive = false;
 }
 
 /* ============ BOTS AI ============ */
@@ -1436,31 +1449,30 @@ function updateBots(delta) {
     var target = null, minD = Infinity;
     if (player.alive && player.team !== bot.userData.team) { var d = distToPlayer; if (d < minD) { minD = d; target = { pos: camera.position, isPlayer: true }; } }
     for (var j = 0; j < bots.length; j++) { var o = bots[j]; if (o === bot || o.userData.alive === false || o.userData.team === bot.userData.team) continue; var d = bot.position.distanceTo(o.position); if (d < minD) { minD = d; target = { pos: o.position, bot: o }; } }
-    for (var pid in remotePlayers) { var rp = remotePlayers[pid]; if (!rp.alive || rp.team === bot.userData.team) continue; var d = bot.position.distanceTo(rp.model.position); if (d < minD) { minD = d; target = { pos: rp.model.position, remote: rp }; } }
     if (target && minD > 3) {
       var dir = new THREE.Vector3().subVectors(target.pos, bot.position); dir.y = 0; dir.normalize();
-      var newX = bot.position.x + dir.x * bot.userData.speed * delta;
-      var newZ = bot.position.z + dir.z * bot.userData.speed * delta;
-      if (!collides(newX, newZ)) {
-        bot.position.x = newX; bot.position.z = newZ;
-        bot.userData.stuckTimer = 0;
-      } else {
-        var sideDir = new THREE.Vector3(-dir.z, 0, dir.x);
-        var altX1 = bot.position.x + sideDir.x * bot.userData.speed * delta;
-        var altZ1 = bot.position.z + sideDir.z * bot.userData.speed * delta;
-        var altX2 = bot.position.x - sideDir.x * bot.userData.speed * delta;
-        var altZ2 = bot.position.z - sideDir.z * bot.userData.speed * delta;
-        if (!collides(altX1, altZ1)) { bot.position.x = altX1; bot.position.z = altZ1; }
-        else if (!collides(altX2, altZ2)) { bot.position.x = altX2; bot.position.z = altZ2; }
-        else {
-          bot.userData.stuckTimer += delta;
-          if (bot.userData.stuckTimer > 2) {
-            bot.position.x = target.pos.x + (Math.random() - .5) * 5;
-            bot.position.z = target.pos.z + (Math.random() - .5) * 5;
-            bot.userData.stuckTimer = 0;
-          }
+      var moveDist = bot.userData.speed * delta;
+      var moved = false;
+      var nx = bot.position.x + dir.x * moveDist;
+      var nz = bot.position.z + dir.z * moveDist;
+      if (!collides(nx, bot.position.z)) { bot.position.x = nx; moved = true; }
+      if (!collides(bot.position.x, nz)) { bot.position.z = nz; moved = true; }
+      if (!moved) {
+        bot.userData.stuckTimer = (bot.userData.stuckTimer || 0) + delta;
+        var side = new THREE.Vector3(-dir.z, 0, dir.x);
+        var attempts = [[side.x, side.z], [-side.x, -side.z], [side.x*2, side.z*2], [-side.x*2, -side.z*2], [dir.x*1.5 + side.x, dir.z*1.5 + side.z], [dir.x*1.5 - side.x, dir.z*1.5 - side.z]];
+        for (var a = 0; a < attempts.length; a++) {
+          var ax = bot.position.x + attempts[a][0] * moveDist * 2;
+          var az = bot.position.z + attempts[a][1] * moveDist * 2;
+          if (!collides(ax, bot.position.z) && !collides(ax, az)) { bot.position.x = ax; bot.position.z = az; moved = true; break; }
+          if (!collides(bot.position.x, az) && !collides(ax, az)) { bot.position.x = ax; bot.position.z = az; moved = true; break; }
         }
-      }
+        if (!moved && bot.userData.stuckTimer > 2) {
+          bot.position.x = target.pos.x + (Math.random() - .5) * 10;
+          bot.position.z = target.pos.z + (Math.random() - .5) * 10;
+          bot.userData.stuckTimer = 0;
+        }
+      } else { bot.userData.stuckTimer = 0; }
       bot.lookAt(target.pos.x, bot.position.y, target.pos.z);
       var w = Math.sin(now * .01) * .3;
       bot.userData.leg1.rotation.x = w; bot.userData.leg2.rotation.x = -w;
@@ -1473,16 +1485,15 @@ function updateBots(delta) {
         var dmg = Math.round((15 + Math.random()*10) * (target.remote && target.remote.helmet ? .9 : 1));
         bot.userData.hits++; bot.userData.damage += dmg;
         if (target.isPlayer) { player.health -= dmg; updateHUD(); showDamage(); if (player.health <= 0) die(bot.userData.team, 'RIFLE-7'); }
-        else if (target.remote) { target.remote.health -= dmg; if (target.remote.health <= 0) { target.remote.alive = false; target.remote.model.visible = false; bot.userData.kills++; addKillFeedEntry({ name: bot.userData.name, team: bot.userData.team }, { name: 'PLAYER', team: target.remote.team }, 'RIFLE-7'); (function(r){ setTimeout(function(){ r.alive = true; r.health = 100; r.model.visible = true; }, 5000); })(target.remote); } }
-        else if (target.bot) { target.bot.userData.health -= dmg; if (target.bot.userData.health <= 0) { target.bot.userData.alive = false; target.bot.visible = false; bot.userData.kills++; addKillFeedEntry({ name: bot.userData.name, team: bot.userData.team }, { name: target.bot.userData.name, team: target.bot.userData.team }, 'RIFLE-7'); (function(tb){ setTimeout(function(){ if (gameActive) { var idx = bots.indexOf(tb); if (idx >= 0) { scene.remove(tb); bots.splice(idx, 1); spawnBot({ team: tb.userData.team, name: tb.userData.name, elo: tb.userData.elo }); updatePlayersList(); } } }, 5000); })(target.bot); } }
+        else if (target.bot) { target.bot.userData.health -= dmg; if (target.bot.userData.health <= 0) { target.bot.userData.alive = false; target.bot.visible = false; bot.userData.kills++; addKillFeedEntry({ name: bot.userData.name, team: bot.userData.team }, { name: target.bot.userData.name, team: target.bot.userData.team }, 'RIFLE-7'); (function(tb){ setTimeout(function(){ if (gameActive && roomSettings.bots) { var idx = bots.indexOf(tb); if (idx >= 0) { scene.remove(tb); bots.splice(idx, 1); spawnBot({ team: tb.userData.team, name: tb.userData.name, elo: tb.userData.elo }); updatePlayersList(); } } }, 5000); })(target.bot); } }
       }
     }
     if (bot.userData.weaponRecoil > 0) { bot.userData.weaponRecoil -= delta * 5; if (bot.userData.weaponModel) { bot.userData.weaponModel.rotation.x = -bot.userData.weaponRecoil*.3; bot.userData.weaponModel.position.z = .4 + bot.userData.weaponRecoil*.1; } }
   }
-  if (!bomb.planted) {
+  if (!bomb.planted && roomSettings.bots) {
     var tb = null; for (var i = 0; i < bots.length; i++) if (bots[i].userData.team === 'T' && bots[i].userData.alive !== false) { tb = bots[i]; break; }
     if (tb) { var s = bombSites.A.position, d = tb.position.distanceTo(s); if (d > 3) { tb.position.x += (s.x - tb.position.x)*.02; tb.position.z += (s.z - tb.position.z)*.02; } if (d < 3 && Math.random() < .01) plantBomb(tb.position.clone()); }
-  } else {
+  } else if (bomb.planted && roomSettings.bots) {
     var cb = null; for (var i = 0; i < bots.length; i++) if (bots[i].userData.team === 'CT' && bots[i].userData.alive !== false) { cb = bots[i]; break; }
     if (cb) { var d = cb.position.distanceTo(bomb.position); if (d > 2) { cb.position.x += (bomb.position.x - cb.position.x)*.02; cb.position.z += (bomb.position.z - cb.position.z)*.02; cb.userData.defuseTimer = 0; } else { cb.userData.defuseTimer += delta; if (cb.userData.defuseTimer >= 5) { defuseBomb(); cb.userData.defuseTimer = 0; } } }
   }
@@ -1490,18 +1501,27 @@ function updateBots(delta) {
 
 /* ============ PLAYER MOVEMENT ============ */
 function collides(x, z) {
-  var r = .4;
+  var r = .45;
   for (var i = 0; i < colliders.length; i++) {
     var c = colliders[i];
     if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) return true;
   }
   return false;
 }
-function inSpawnZone(x, z) {
-  var dx = x - spawnPoint.x, dz = z - spawnPoint.z;
-  return dx*dx + dz*dz <= 12*12;
-}
+function inSpawnZone(x, z) { var dx = x - spawnPoint.x, dz = z - spawnPoint.z; return dx*dx + dz*dz <= 12*12; }
 function updatePlayer(delta) {
+  if (spectatorMode) {
+    var allies = [];
+    for (var i = 0; i < bots.length; i++) if (bots[i].userData.alive && bots[i].userData.team === player.team) allies.push(bots[i]);
+    if (allies.length > 0) {
+      var target = allies[spectatorIndex % allies.length];
+      camera.position.x += (target.position.x - camera.position.x) * .1;
+      camera.position.y += (target.position.y + 2 - camera.position.y) * .1;
+      camera.position.z += (target.position.z + 3 - camera.position.z) * .1;
+      camera.lookAt(target.position.x, target.position.y + 1, target.position.z);
+    }
+    return;
+  }
   if (!player.alive || paused) return;
   var speed = moveState.run ? 12 : 6, dir = new THREE.Vector3();
   var f = new THREE.Vector3(); camera.getWorldDirection(f); f.y = 0; f.normalize();
@@ -1512,7 +1532,7 @@ function updatePlayer(delta) {
   velocity.x = dir.x * speed; velocity.z = dir.z * speed; velocity.y -= 20 * delta;
   var nx = baseCamPos.x + velocity.x * delta;
   var nz = baseCamPos.z + velocity.z * delta;
-  nx = Math.max(-98, Math.min(98, nx)); nz = Math.max(-98, Math.min(98, nz));
+  nx = Math.max(-78, Math.min(78, nx)); nz = Math.max(-78, Math.min(78, nz));
   if (roundState.inFreeze) {
     if (!collides(nx, baseCamPos.z) && inSpawnZone(nx, baseCamPos.z)) baseCamPos.x = nx;
     if (!collides(baseCamPos.x, nz) && inSpawnZone(baseCamPos.x, nz)) baseCamPos.z = nz;
@@ -1535,11 +1555,7 @@ function updatePlayer(delta) {
   if (switchAnim > 0) { switchAnim -= delta*3; weapon.position.y = -.26-switchAnim*.3; weapon.rotation.z = switchAnim*.5; }
   if (mouseDown && WEAPONS[player.currentWeapon] && WEAPONS[player.currentWeapon].auto) shoot();
   var now = Date.now();
-  if (isPlanting) {
-    var elapsed = (now - plantStart)/1000;
-    if (elapsed >= 3) { plantBomb(camera.position.clone()); isPlanting = false; }
-    else if (moveState.forward || moveState.backward || moveState.left || moveState.right) isPlanting = false;
-  }
+  if (isPlanting) { var elapsed = (now - plantStart)/1000; if (elapsed >= 3) { plantBomb(camera.position.clone()); isPlanting = false; } else if (moveState.forward || moveState.backward || moveState.left || moveState.right) isPlanting = false; }
   if (isDefusing) { var e = (now - defuseStart)/1000; if (e >= 5) { defuseBomb(); isDefusing = false; } else if (moveState.forward || moveState.backward || moveState.left || moveState.right) isDefusing = false; }
 }
 function updateRemote(delta) {
@@ -1560,136 +1576,93 @@ function updateRemote(delta) {
 function updateParticles(delta) {
   for (var i = particles.length - 1; i >= 0; i--) {
     var p = particles[i];
-    if (p.userData.velocity) {
-      p.position.addScaledVector(p.userData.velocity, delta);
-      p.userData.velocity.y -= 10 * delta;
-    }
-    if (p.userData.isShockwave) {
-      p.userData.scale += delta * 20;
-      p.mesh.scale.set(p.userData.scale, p.userData.scale, 1);
-      p.mesh.material.opacity = 1 - p.userData.life;
-    }
-    if (p.userData.isSmoke) {
-      p.userData.velocity.y += delta * 2;
-      p.mesh.material.opacity = p.userData.life / 4 * .6;
-    }
-    if (p.userData.isFire) {
-      p.mesh.material.opacity = p.userData.life / 2.5 * .8;
-    }
+    var mesh = p.mesh || p;
+    if (p.userData.velocity) { mesh.position.addScaledVector(p.userData.velocity, delta); p.userData.velocity.y -= 10 * delta; }
+    if (p.userData.isShockwave) { p.userData.scale += delta * 20; mesh.scale.set(p.userData.scale, p.userData.scale, 1); mesh.material.opacity = Math.max(0, 1 - p.userData.life); }
+    if (p.userData.isSmoke) { p.userData.velocity.y += delta * 2; mesh.material.opacity = Math.max(0, p.userData.life / 4 * .6); }
+    if (p.userData.isFire) { mesh.material.opacity = Math.max(0, p.userData.life / 2.5 * .8); }
     p.userData.life -= delta;
-    if (p.userData.life <= 0) { scene.remove(p.mesh || p); particles.splice(i, 1); }
+    if (p.userData.life <= 0) { scene.remove(mesh); particles.splice(i, 1); }
   }
 }
 
 /* ============ RADAR ============ */
 function drawRadar() {
   var canvas = document.getElementById('radarCanvas'), ctx = canvas.getContext('2d');
-  var w = canvas.width, h = canvas.height, scale = w / 220;
+  var w = canvas.width, h = canvas.height, scale = w / 160;
   ctx.fillStyle = 'rgba(20,15,10,.95)'; ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = 'rgba(212,165,116,.15)'; ctx.lineWidth = 1;
   for (var i = 0; i <= 10; i++) { ctx.beginPath(); ctx.moveTo(i*w/10, 0); ctx.lineTo(i*w/10, h); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i*h/10); ctx.lineTo(w, i*h/10); ctx.stroke(); }
-  function wr(wx, wz) { return { x: (wx+110)*scale, z: (wz+110)*scale }; }
-  ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 2; ctx.strokeRect(wr(-100,-100).x, wr(-100,-100).z, 200*scale, 200*scale);
-  ctx.fillStyle = '#8b4513'; var ts = wr(50,50); ctx.fillRect(ts.x, ts.z, 20*scale, 20*scale);
-  ctx.fillStyle = '#4a6b8a'; var cs = wr(-70,-70); ctx.fillRect(cs.x, cs.z, 20*scale, 20*scale);
-  ctx.fillStyle = '#6b4423'; var al = wr(40,-20); ctx.fillRect(al.x, al.z, 40*scale, 40*scale);
-  ctx.fillStyle = '#ff6b35'; var as = wr(48,-72); ctx.fillRect(as.x, as.z, 24*scale, 24*scale);
-  ctx.fillStyle = '#6b4423'; var md = wr(-15,-20); ctx.fillRect(md.x, md.z, 30*scale, 40*scale);
-  ctx.fillStyle = '#555'; var bt = wr(-34,25); ctx.fillRect(bt.x, bt.z, 8*scale, 30*scale);
-  ctx.fillStyle = '#4a90e2'; var bs2 = wr(-72,48); ctx.fillRect(bs2.x, bs2.z, 24*scale, 24*scale);
-  if (bomb.planted) { var bx = (bomb.position.x+110)*scale, by = (bomb.position.z+110)*scale; ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI*2); ctx.fill(); }
+  function wr(wx, wz) { return { x: (wx+80)*scale, z: (wz+80)*scale }; }
+  ctx.strokeStyle = '#8b7355'; ctx.lineWidth = 2; ctx.strokeRect(wr(-80,-80).x, wr(-80,-80).z, 160*scale, 160*scale);
+  ctx.fillStyle = '#8b4513'; var ts = wr(40,40); ctx.fillRect(ts.x, ts.z, 15*scale, 15*scale);
+  ctx.fillStyle = '#4a6b8a'; var cs = wr(-40,-40); ctx.fillRect(cs.x, cs.z, 15*scale, 15*scale);
+  ctx.fillStyle = '#6b4423'; var al = wr(40,0); ctx.fillRect(al.x, al.z, 30*scale, 30*scale);
+  ctx.fillStyle = '#ff6b35'; var as = wr(40,-40); ctx.fillRect(as.x, as.z, 20*scale, 20*scale);
+  ctx.fillStyle = '#6b4423'; var md = wr(0,0); ctx.fillRect(md.x, md.z, 20*scale, 20*scale);
+  ctx.fillStyle = '#555'; var bt = wr(-20,30); ctx.fillRect(bt.x, bt.z, 10*scale, 20*scale);
+  ctx.fillStyle = '#4a90e2'; var bs2 = wr(-40,40); ctx.fillRect(bs2.x, bs2.z, 20*scale, 20*scale);
+  if (bomb.planted) { var bx = (bomb.position.x+80)*scale, by = (bomb.position.z+80)*scale; ctx.fillStyle = '#f00'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI*2); ctx.fill(); }
   for (var i = 0; i < bots.length; i++) {
     var b = bots[i];
     if (b.userData.team === player.team || b.userData.visible) {
-      var bx = (b.position.x+110)*scale, by = (b.position.z+110)*scale;
+      var bx = (b.position.x+80)*scale, by = (b.position.z+80)*scale;
       if (bx < 0 || bx > w || by < 0 || by > h) continue;
       ctx.fillStyle = b.userData.team === 'T' ? '#ff6b35' : '#4a90e2';
       ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI*2); ctx.fill();
     }
   }
-  for (var pid in remotePlayers) {
-    var rp = remotePlayers[pid]; if (!rp.alive) continue;
-    var bx = (rp.model.position.x+110)*scale, by = (rp.model.position.z+110)*scale;
-    ctx.fillStyle = '#0f0'; ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI*2); ctx.fill();
-  }
-  var px = (camera.position.x+110)*scale, py = (camera.position.z+110)*scale;
+  var px = (camera.position.x+80)*scale, py = (camera.position.z+80)*scale;
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI*2); ctx.fill();
   var dir = new THREE.Vector3(); camera.getWorldDirection(dir);
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px+dir.x*20*scale, py+dir.z*20*scale); ctx.stroke();
-}
-
-/* ============ NETWORK ============ */
-async function initNetwork(roomId) {
-  try {
-    var t = await import('https://esm.sh/trystero@0.21.0');
-    net = t.joinRoom({ appId: 'stackon-arena-2026' }, roomId);
-    var ss = net.makeAction('state'); sendState = ss[0];
-    var gs = ss[1];
-    var sh = net.makeAction('shoot');
-    var ht = net.makeAction('hit');
-    var kl = net.makeAction('kill');
-    var ch = net.makeAction('chat');
-    gs(function(d, pid) {
-      var r = remotePlayers[pid]; if (!r) return;
-      r.targetPos = { x: d.x, y: d.y, z: d.z }; r.targetRot = d.r;
-      r.health = d.h; r.alive = d.a; r.model.visible = d.a;
-    });
-    sh(function(d, pid) {
-      var r = remotePlayers[pid]; if (!r || !r.model) return;
-      var s = new THREE.Vector3(d.ox, d.oy, d.oz);
-      var e = s.clone().add(new THREE.Vector3(d.dx, d.dy, d.dz).multiplyScalar(60));
-      var l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([s, e]), new THREE.LineBasicMaterial({ color: 0xffb347, transparent: true, opacity: .5 }));
-      scene.add(l); setTimeout(function(){ scene.remove(l); }, 80);
-      if (r.weaponModel) r.weaponRecoil = 1;
-    });
-    ht(function(d, pid) {
-      if (d.t === myId) { player.health -= d.d; updateHUD(); showDamage(); if (player.health <= 0) { player.alive = false; player.deaths++; updateHUD(); } }
-    });
-    kl(function(d, pid) {
-      addKillFeedEntry({ name: d.kn, team: d.kt }, { name: d.vn, team: d.vt }, d.w);
-      if (d.v === myId) { player.alive = false; player.deaths++; updateHUD(); }
-      if (d.k === myId) { player.kills++; updateHUD(); }
-    });
-    ch(function(d) { addChatMsg(d.n, d.t, d.m, false); });
-    if (net.onPeerJoin) net.onPeerJoin(function(pid) {
-      var team = pid < myId ? 'T' : 'CT';
-      var model = createPlayerModel(team, team === 'CT', 'PLAYER');
-      var sx = team === 'T' ? 55 : -55;
-      model.position.set(sx, 0, sx);
-      scene.add(model);
-      var wpn = createWeaponModel('RIFLE-7'); wpn.position.set(.3, 1.3, .4); wpn.scale.set(.7,.7,.7); model.add(wpn);
-      var tag = document.createElement('div');
-      tag.className = 'name-tag ' + (team === 'T' ? 't' : 'ct');
-      tag.textContent = 'PLAYER [' + team + ']';
-      tag.style.cssText = 'position:absolute;color:#f4e4c1;background:rgba(42,24,16,.8);padding:3px 10px;border:1px solid #d4a574;border-radius:3px;font-family:Black Ops One,cursive;font-size:14px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)';
-      document.body.appendChild(tag);
-      remotePlayers[pid] = { id: pid, model: model, nameTag: tag, health: 100, alive: true, team: team, targetPos: { x: sx, y: 0, z: sx }, targetRot: 0, weaponModel: wpn, weaponRecoil: 0, stats: { damage: 0, shots: 0, headshots: 0 } };
-      document.getElementById('netStatus').textContent = 'ONLINE: ' + (Object.keys(remotePlayers).length + 1) + 'p';
-      document.getElementById('netStatus').style.color = '#0f0';
-    });
-    if (net.onPeerLeave) net.onPeerLeave(function(pid) {
-      if (remotePlayers[pid]) { scene.remove(remotePlayers[pid].model); remotePlayers[pid].nameTag.remove(); delete remotePlayers[pid]; }
-      document.getElementById('netStatus').textContent = 'ONLINE: ' + Object.keys(remotePlayers).length + 'p';
-    });
-    return true;
-  } catch (e) {
-    document.getElementById('netStatus').textContent = 'OFFLINE (bots)';
-    document.getElementById('netStatus').style.color = '#ff0';
-    return false;
-  }
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px+dir.x*15*scale, py+dir.z*15*scale); ctx.stroke();
 }
 
 /* ============ START ============ */
 window.startGame = function() {
   document.getElementById('menu').style.display = 'none';
+  document.getElementById('roomSettings').classList.remove('show');
+  document.getElementById('lobbyScreen').classList.remove('show');
   document.getElementById('hud').style.display = 'block';
-  gameActive = true; paused = false;
+  gameActive = true; paused = false; spectatorMode = false;
   document.body.classList.add('playing');
-  try { initScene(); } catch (e) { setStatus('SCENE ERROR: ' + e.message, '#f00'); console.error(e); return; }
-  baseCamPos.copy(camera.position);
+  try {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 60, 150);
+    camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, .1, 500);
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.domElement.id = 'gameCanvas';
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+    document.body.insertBefore(renderer.domElement, document.body.firstChild);
+    clock = new THREE.Clock();
+    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
+    var sun = new THREE.DirectionalLight(0xfff0d0, 1.5);
+    sun.position.set(60, 100, 30); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -80; sun.shadow.camera.right = 80;
+    sun.shadow.camera.top = 80; sun.shadow.camera.bottom = -80;
+    scene.add(sun);
+    var fill = new THREE.DirectionalLight(0x8888ff, 0.4); fill.position.set(-50, 50, -50); scene.add(fill);
+    buildDust2();
+    buildWeaponView();
+    camera.add(weapon);
+    scene.add(camera);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mouseup', function(){ mouseDown = false; });
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
+    document.addEventListener('wheel', onWheel);
+    addEventListener('resize', function(){ camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    console.log('Scene ready. Canvas:', renderer.domElement);
+  } catch (e) { setStatus('SCENE ERROR: ' + e.message, '#f00'); console.error(e); return; }
   player.weapons = {}; for (var w in WEAPONS) if (WEAPONS[w].type !== 'grenade') player.weapons[w] = { ammo: WEAPONS[w].magSize, reserve: WEAPONS[w].reserve };
   player.inventory = ['PISTOL', 'FRAG', 'FLASH']; player.currentWeapon = 'PISTOL'; player.money = 800;
-  player.stats = { damage: 0, shots: 0, hits: 0, headshots: 0 };
+  player.stats = { damage: 0, shots: 0, hits: 0, headshots: 0, awpKills: 0 };
   player.kills = 0; player.deaths = 0; player.score = 0;
   roundState.scoreT = 0; roundState.scoreCT = 0; roundState.round = 1; roundState.halfReached = false;
   weaponSlotIndex = 0;
@@ -1698,8 +1671,9 @@ window.startGame = function() {
   updateHUD();
   lastFrameTime = performance.now();
   requestAnimationFrame(animate);
-  setTimeout(function(){ tryLockPointer(); }, 100);
-  setTimeout(function(){ tryLockPointer(); }, 500);
+  setTimeout(function(){ tryLockPointer(); }, 200);
+  setTimeout(function(){ tryLockPointer(); }, 700);
+  setTimeout(function(){ tryLockPointer(); }, 1500);
 };
 
 var lastFrameTime = 0;
@@ -1717,7 +1691,8 @@ function animate(currentTime) {
   }
   drawRadar();
   if (tabHeld) updateTabBoard();
-  renderer.render(scene, camera);
+  try { renderer.render(scene, camera); }
+  catch (e) { if (!renderErrorShown) { renderErrorShown = true; console.error('RENDER ERROR:', e); setStatus('Render error: ' + e.message, '#f00'); } }
 }
 
 updateProfile();
