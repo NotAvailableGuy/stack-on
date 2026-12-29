@@ -1780,22 +1780,22 @@ function reload() {
   }, w.reload);
 }
 function updateHUD() {
-  document.getElementById('health').textContent = Math.max(0, Math.floor(player.health));
-  document.getElementById('healthBar').style.width = Math.max(0, player.health) + '%';
-  document.getElementById('kd').textContent = player.kills + '/' + player.deaths;
-  document.getElementById('money').textContent = '$' + player.money;
-  document.getElementById('weaponName').textContent = player.currentWeapon;
+  var el;
+  el = document.getElementById('health');
+  if (el) el.textContent = Math.max(0, Math.floor(player.health));
+  el = document.getElementById('healthBar');
+  if (el) el.style.width = Math.max(0, player.health) + '%';
+  el = document.getElementById('kd');
+  if (el) el.textContent = player.kills + '/' + player.deaths;
+  el = document.getElementById('money');
+  if (el) el.textContent = '$' + player.money;
+  el = document.getElementById('weaponName');
+  if (el) el.textContent = player.currentWeapon;
   var w = player.weapons[player.currentWeapon];
-  if (w) {
-    document.getElementById('ammo').textContent = w.ammo;
-    document.getElementById('reserve').textContent = w.reserve;
-  } else if (player.currentWeapon === 'KNIFE') {
-    document.getElementById('ammo').textContent = '∞';
-    document.getElementById('reserve').textContent = '';
-  } else {
-    document.getElementById('ammo').textContent = '∞';
-    document.getElementById('reserve').textContent = '';
-  }
+  el = document.getElementById('ammo');
+  if (el) el.textContent = w ? w.ammo : '∞';
+  el = document.getElementById('reserve');
+  if (el) el.textContent = w ? w.reserve : '';
 }
 function updatePlayersList() {
   var c = document.getElementById('playersListContent');
